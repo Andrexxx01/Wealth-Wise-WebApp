@@ -25,6 +25,7 @@ const dashboardLinks = [
   { label: "Investments", href: "/investments" },
   { label: "Loans", href: "/loans" },
   { label: "Analysis", href: "/analysis" },
+  { label: "Templates", href: "/templates" },
 ];
 
 const accountLinks = [
@@ -37,7 +38,7 @@ function isActivePath(pathname: string, href: string) {
 }
 
 function getDesktopLinkClassName(isActive: boolean) {
-  return `rounded-2xl px-4 py-2 text-sm font-semibold transition ${
+  return `rounded-2xl px-3 py-2 text-sm font-semibold transition ${
     isActive
       ? "bg-emerald-600 text-white"
       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
