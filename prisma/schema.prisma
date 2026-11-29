@@ -111,6 +111,14 @@ model User {
   theme     ThemePreference @default(LIGHT)
 }
 
+model LoginAttempt {
+  key       String   @id
+  attempts  Int
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
 model Account {
   id                String  @id @default(cuid())
   userId            String

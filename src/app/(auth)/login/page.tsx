@@ -28,8 +28,12 @@ export default function LoginPage() {
         redirect: false,
       });
 
-      if (result?.error) {
-        throw new Error("Invalid email or password.");
+      if (!result || result.error) {
+        throw new Error(
+          result?.code === "rate_limited"
+            ? "Too many login attempts. Please wait 15 minutes and try again."
+            : "Invalid email or password, or login is temporarily unavailable.",
+        );
       }
 
       router.push("/dashboard");

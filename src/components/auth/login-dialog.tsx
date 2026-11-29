@@ -46,7 +46,11 @@ export default function LoginDialog({
       });
 
       if (!result || result.error) {
-        throw new Error("Invalid email or password.");
+        throw new Error(
+          result?.code === "rate_limited"
+            ? "Too many login attempts. Please wait 15 minutes and try again."
+            : "Invalid email or password, or login is temporarily unavailable.",
+        );
       }
 
       onOpenChange(false);

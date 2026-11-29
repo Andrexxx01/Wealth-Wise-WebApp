@@ -1,10 +1,15 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import bcrypt from "bcryptjs";
 import { loginSchema } from "@/features/auth/schemas/auth.schema";
 import { prisma } from "@/lib/prisma";
+import { reserveLoginAttempt } from "@/lib/login-rate-limit";
 import { getCredentialVersion } from "@/lib/credential-version";
+
+class LoginRateLimited extends CredentialsSignin {
+  code = "rate_limited";
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(prisma),
@@ -31,13 +36,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
 
       async authorize(credentials) {
-        const parsedCredentials = loginSchema.safeParse(credentials);
+        const parsedCredentials = loginSchema.safeParse({
+          ...credentials,
+          email: typeof credentials.email === "string"
+            ? credentials.email.trim().toLowerCase()
+            : credentials.email,
+        });
 
         if (!parsedCredentials.success) {
           return null;
         }
 
         const { email, password } = parsedCredentials.data;
+
+        if (!(await reserveLoginAttempt(email))) {
+          throw new LoginRateLimited();
+        }
 
         const user = await prisma.user.findUnique({
           where: {
