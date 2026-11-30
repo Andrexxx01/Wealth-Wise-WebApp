@@ -9,13 +9,17 @@ import {
 } from "@/constants/finance-options";
 import { useCurrentUser } from "@/features/auth/components/current-user-provider";
 import { templateSchema, type FinanceTemplate, type TemplateKind } from "./template-schema";
+import LoanTemplateEditor from "./loan-template-editor";
 import { useTemplates, writeTemplate } from "./template-client";
+
+const kindLabels = { INCOME: "Income", EXPENSE: "Expense", LOAN: "Loan" };
+const kindLinks = { INCOME: "/income", EXPENSE: "/expenses", LOAN: "/loans" };
 
 const fieldClass = "mt-2 w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900";
 const panelClass = "rounded-[28px] border border-slate-200 bg-white p-6";
 
 function TemplateEditor({ kind, template, onSaved, onCancel }: {
-  kind: TemplateKind; template?: FinanceTemplate; onSaved: () => Promise<void>; onCancel: () => void;
+  kind: Exclude<TemplateKind, "LOAN">; template?: Extract<FinanceTemplate, { kind: "INCOME" | "EXPENSE" }>; onSaved: () => Promise<void>; onCancel: () => void;
 }) {
   const { currentUser } = useCurrentUser();
   const [name, setName] = useState(template?.name ?? "");
@@ -95,24 +99,27 @@ export default function TemplatesPageClient() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div><h1 className="text-3xl font-black text-slate-900">Templates</h1><p className="mt-2 text-slate-500">Reuse Income and Expense details with a different date.</p></div>
+        <div><h1 className="text-3xl font-black text-slate-900">Templates</h1><p className="mt-2 text-slate-500">Reuse Income, Expense, and Loan details with a different date.</p></div>
         <Button disabled={busy} onClick={() => { setEditor("new"); setMessage(""); }}>Create template</Button>
       </div>
       <div className="flex flex-wrap gap-3">
-        {(["EXPENSE", "INCOME"] as const).map((value) => <Button key={value} variant={kind === value ? "default" : "outline"} disabled={busy} onClick={() => { setKind(value); setPage(1); setEditor(null); setMessage(""); }}>{value === "INCOME" ? "Income" : "Expense"}</Button>)}
-        <Link className="self-center text-sm font-semibold text-emerald-600" href={kind === "INCOME" ? "/income" : "/expenses"}>Use templates in Add {kind === "INCOME" ? "Income" : "Expense"}</Link>
+        {(["EXPENSE", "INCOME", "LOAN"] as const).map((value) => <Button key={value} variant={kind === value ? "default" : "outline"} disabled={busy} onClick={() => { setKind(value); setPage(1); setEditor(null); setMessage(""); }}>{kindLabels[value]}</Button>)}
+        <Link className="self-center text-sm font-semibold text-emerald-600" href={kindLinks[kind]}>Use templates in Add {kindLabels[kind]}</Link>
       </div>
-      {editor && <TemplateEditor key={editor === "new" ? kind : editor.id} kind={kind} template={editor === "new" ? undefined : editor} onCancel={() => setEditor(null)} onSaved={async () => { setEditor(null); setMessage("Template saved."); await reload(); }} />}
+      {editor && (kind === "LOAN"
+        ? <LoanTemplateEditor key={editor === "new" ? kind : editor.id} template={editor !== "new" && editor.kind === "LOAN" ? editor : undefined} onCancel={() => setEditor(null)} onSaved={async () => { setEditor(null); setMessage("Template saved."); await reload(); }} />
+        : <TemplateEditor key={editor === "new" ? kind : editor.id} kind={kind} template={editor !== "new" && editor.kind !== "LOAN" ? editor : undefined} onCancel={() => setEditor(null)} onSaved={async () => { setEditor(null); setMessage("Template saved."); await reload(); }} />)}
       {message && <p role="status" className="text-sm text-slate-600">{message}</p>}
       {error && <p role="alert" className="text-red-600">{error} <button onClick={() => void reload()} className="underline">Retry</button></p>}
-      {loading ? <p className="text-slate-500">Loading templates...</p> : !filtered.length && !error ? <p className={panelClass + " text-slate-600"}>No {kind === "INCOME" ? "Income" : "Expense"} templates yet. Create one above or save it from the Add transaction form.</p> : null}
+      {loading ? <p className="text-slate-500">Loading templates...</p> : !filtered.length && !error ? <p className={panelClass + " text-slate-600"}>No {kindLabels[kind]} templates yet. Create one above or save it from the Add transaction form.</p> : null}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {filtered.slice((currentPage - 1) * 6, currentPage * 6).map((row) => <article key={row.id} className={panelClass}>
           <h2 className="break-words text-lg font-bold text-slate-900">{row.name}</h2>
           <p className="mt-2 break-words text-slate-600">{row.values.title}</p>
-          <p className="mt-3 font-bold text-emerald-600">{row.values.currency} {row.values.amount}</p>
-          <p className="mt-2 text-sm text-slate-500">{row.values.category.replaceAll("_", " ")} · {row.kind === "INCOME" ? row.values.frequency.replaceAll("_", " ") : row.values.type}</p>
-          {row.values.notes && <p className="mt-2 break-words text-sm text-slate-500">{row.values.notes}</p>}
+          <p className="mt-3 font-bold text-emerald-600">{row.values.currency} {row.kind === "LOAN" ? row.values.principalAmount : row.values.amount}</p>
+          <p className="mt-2 text-sm text-slate-500">{row.values.category.replaceAll("_", " ")} · {row.kind === "INCOME" ? row.values.frequency.replaceAll("_", " ") : row.kind === "EXPENSE" ? row.values.type : row.values.status}</p>
+          {row.kind === "LOAN" && <p className="mt-2 text-sm text-slate-500">{row.values.lenderName} · Balance {row.values.remainingBalance} · Payment {row.values.monthlyPayment}</p>}
+          {row.kind !== "LOAN" && row.values.notes && <p className="mt-2 break-words text-sm text-slate-500">{row.values.notes}</p>}
           <div className="mt-5 flex gap-3"><Button variant="outline" disabled={busy || loading} onClick={() => setEditor(row)}>Edit</Button><Button variant="outline" disabled={busy || loading} onClick={() => void remove(row)}>Delete</Button></div>
         </article>)}
       </div>

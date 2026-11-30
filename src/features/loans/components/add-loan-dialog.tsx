@@ -1,5 +1,6 @@
 "use client";
 
+import TemplateTools from "@/features/templates/template-tools";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import FormDialogFooter from "@/components/form/form-dialog-footer";
@@ -18,6 +19,7 @@ export default function AddLoanDialog({
 }: AddLoanDialogProps) {
   const {
     register,
+    getValues,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
@@ -69,6 +71,16 @@ export default function AddLoanDialog({
         />
       }
     >
+      {open && <TemplateTools
+        kind="LOAN"
+        getValues={getValues}
+        disabled={isSubmitting}
+        onApply={(template) => {
+          if (template.kind === "LOAN") {
+            reset({ ...getValues(), ...template.values });
+          }
+        }}
+      />}
       <LoanFormFields register={register} errors={errors} />
     </FormDialogShell>
   );
