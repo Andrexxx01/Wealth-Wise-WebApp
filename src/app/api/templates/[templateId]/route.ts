@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/lib/api-auth";
 import { prisma } from "@/lib/prisma";
+import { investmentTemplateAccessError } from "@/features/templates/investment-template-access";
 import { templateSchema } from "@/features/templates/template-schema";
 
 type Context = { params: Promise<{ templateId: string }> };
@@ -18,6 +19,8 @@ export async function PATCH(request: Request, context: Context) {
     return NextResponse.json({ message: parsed.error.issues[0]?.message ?? "Invalid template." }, { status: 400 });
   }
   try {
+    const accessError = await investmentTemplateAccessError(parsed.data, auth.userId);
+    if (accessError) return NextResponse.json({ message: accessError }, { status: 400 });
     const result = await prisma.financeTemplate.updateMany({
       where: { id: templateId, userId: auth.userId },
       data: parsed.data,

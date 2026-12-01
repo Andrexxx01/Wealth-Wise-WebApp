@@ -153,19 +153,22 @@ export default function InvestmentV2ExistingTransactionFields({
 
     /*
      * Hanya CREATE yang memilih transaction
-     * type default secara otomatis.
+     * type default jika pilihan sekarang tidak sesuai.
+     * Pertahankan SELL/CLOSE yang valid dari template.
      *
      * EDIT harus mempertahankan original
      * BUY / SELL / OPEN / CLOSE.
      */
     if (!isEditMode) {
-      if (selectedAsset.positionKind === "QUANTITY") {
+      if (selectedAsset.positionKind === "QUANTITY" &&
+          (transactionType !== "BUY" && !(transactionType === "SELL" && (selectedAsset.quantity ?? 0) > 0))) {
         setValue("type", "BUY", {
           shouldValidate: true,
         });
       }
 
-      if (selectedAsset.positionKind === "PRINCIPAL") {
+      if (selectedAsset.positionKind === "PRINCIPAL" &&
+          transactionType !== "OPEN" && !(transactionType === "CLOSE" && (selectedAsset.principalBalance ?? 0) > 0)) {
         setValue("type", "OPEN", {
           shouldValidate: true,
         });
@@ -183,7 +186,7 @@ export default function InvestmentV2ExistingTransactionFields({
         shouldValidate: true,
       });
     }
-  }, [selectedAsset, setValue, isEditMode, assetId]);
+  }, [selectedAsset, setValue, isEditMode, assetId, transactionType]);
 
   // =====================================================
   // TRANSACTION TYPE CHANGE

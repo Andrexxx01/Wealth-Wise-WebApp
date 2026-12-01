@@ -9,7 +9,7 @@ import { useTemplates, writeTemplate } from "./template-client";
 type Props = {
   kind: TemplateKind;
   getValues: () => unknown;
-  onApply: (template: FinanceTemplate) => void;
+  onApply: (template: FinanceTemplate) => void | string;
   disabled: boolean;
 };
 
@@ -44,7 +44,7 @@ export default function TemplateTools({ kind, getValues, onApply, disabled }: Pr
       </div>
       <select id={id} value="" disabled={disabled || saving || loading} onChange={(event) => {
         const template = templates.find((row) => row.id === event.target.value && row.kind === kind);
-        if (template) { onApply(template); setMessage("Template applied. Choose a date and review before saving."); }
+        if (template) { const problem = onApply(template); setMessage(problem || "Template applied. Choose a date and review before saving."); }
       }} className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-900">
         <option value="">{loading ? "Loading templates..." : "Select a template"}</option>
         {templates.filter((row) => row.kind === kind).map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/lib/api-auth";
 import { prisma } from "@/lib/prisma";
+import { investmentTemplateAccessError } from "@/features/templates/investment-template-access";
 import { templateSchema } from "@/features/templates/template-schema";
 
 export async function GET() {
@@ -30,6 +31,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: parsed.error.issues[0]?.message ?? "Invalid template." }, { status: 400 });
   }
   try {
+    const accessError = await investmentTemplateAccessError(parsed.data, auth.userId);
+    if (accessError) return NextResponse.json({ message: accessError }, { status: 400 });
     const row = await prisma.financeTemplate.create({
       data: { userId: auth.userId, ...parsed.data },
       select: { id: true },

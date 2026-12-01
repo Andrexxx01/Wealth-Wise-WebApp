@@ -1,5 +1,7 @@
 "use client";
 
+import TemplateTools from "@/features/templates/template-tools";
+import { investmentTemplateError } from "@/features/templates/investment-template-schema";
 import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -285,6 +287,18 @@ export default function AddInvestmentV2Dialog({
           />
         ) : (
           <>
+            {open && <TemplateTools
+              kind="INVESTMENT"
+              getValues={existingTransactionForm.getValues}
+              disabled={isSubmitting || isInvestmentPortfolioV2Loading || !!investmentPortfolioV2Error}
+              onApply={(template) => {
+                if (template.kind !== "INVESTMENT") return;
+                const problem = investmentTemplateError(template.values, valuations);
+                if (problem) return problem;
+                setSubmitError(null);
+                existingTransactionForm.reset({ ...existingTransactionForm.getValues(), ...template.values });
+              }}
+            />}
             {isInvestmentPortfolioV2Loading ? (
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                 <p className="text-sm text-slate-500">
