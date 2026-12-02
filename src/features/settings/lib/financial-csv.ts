@@ -1,4 +1,5 @@
 export const EXPORT_COLLECTIONS = [
+  { key: "templates", label: "Saved templates", columns: ["id", "name", "kind", "title", "category", "currency", "amount", "frequency", "type", "lenderName", "principalAmount", "remainingBalance", "monthlyPayment", "interestRate", "assetId", "quantity", "grossAmount", "feeAmount", "currencyCode", "notes", "createdAt", "updatedAt"] },
   { key: "budgets", label: "Monthly budgets", columns: ["id", "month", "category", "currency", "amount", "createdAt", "updatedAt"] },
   { key: "incomes", label: "Income", columns: ["id", "title", "category", "amount", "currency", "receivedAt", "frequency", "notes", "createdAt", "updatedAt"] },
   { key: "expenses", label: "Expenses", columns: ["id", "title", "category", "type", "amount", "currency", "spentAt", "notes", "createdAt", "updatedAt"] },
@@ -44,7 +45,18 @@ export function buildFinancialCsv(payload: unknown, collection: ExportCollection
   const lines = [definition.columns.map((column) => csvCell(column)).join(",")];
   for (const row of rows) {
     if (!isRecord(row)) throw new Error("Invalid export record. Please try again.");
-    lines.push(definition.columns.map((column) => csvCell(row[column], numericColumns.has(column))).join(","));
+    let values = row;
+    if (collection === "templates") {
+      if (!isRecord(row.values)) throw new Error("Invalid template export values. Please try again.");
+      // Flatten form fields for spreadsheet use. Template metadata wins over any
+      // identically named payload field; only the declared columns are exported.
+      values = { ...row.values, id: row.id, name: row.name, kind: row.kind, createdAt: row.createdAt, updatedAt: row.updatedAt };
+    }
+    lines.push(definition.columns.map((column) => {
+      const value = values[column];
+      const numeric = numericColumns.has(column);
+      return csvCell(collection === "templates" && numeric && value === "" ? null : value, numeric);
+    }).join(","));
   }
   // UTF-8 BOM helps spreadsheet apps detect non-ASCII names and notes.
   return "\uFEFF" + lines.join("\r\n") + "\r\n";

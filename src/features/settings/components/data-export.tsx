@@ -70,7 +70,7 @@ export default function DataExport() {
           <select id="export-format" value={format} disabled={pending}
             onChange={(event) => { setFormat(event.target.value === "csv" ? "csv" : "json"); setMessage(""); setError(""); }}
             className="mt-2 h-12 w-full rounded-2xl border border-slate-300 bg-white px-4 text-slate-900">
-            <option value="json">JSON — all financial data</option>
+            <option value="json">JSON — all financial data and templates</option>
             <option value="csv">CSV — spreadsheet</option>
           </select>
         </div>
@@ -87,7 +87,7 @@ export default function DataExport() {
         </div>}
       </div>
       <p id="export-help" className="max-w-3xl text-sm leading-6 text-slate-500">
-        Includes all dates and open or closed investments in their original currencies.
+        Includes all dates, open or closed investments, and saved templates in their original currencies.
         {format === "csv"
           ? " CSV contains one category per file. Choose comma as the delimiter when importing. Spreadsheet apps may round long numbers; use JSON to retain exact precision."
           : " Live market quotes are excluded. Import and automatic restore are not yet available."}

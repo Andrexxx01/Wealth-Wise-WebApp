@@ -141,7 +141,12 @@ export async function GET() {
         where: { userId: auth.userId }, orderBy: { id: "asc" },
         select: { id: true, month: true, category: true, currency: true, amount: true, createdAt: true, updatedAt: true },
       });
-      return { incomes, expenses, investmentAssets, investmentTransactions, investmentEvents, loans, budgets };
+      const templates = await tx.financeTemplate.findMany({
+        where: { userId: auth.userId },
+        orderBy: { id: "asc" },
+        select: { id: true, name: true, kind: true, values: true, createdAt: true, updatedAt: true },
+      });
+      return { incomes, expenses, investmentAssets, investmentTransactions, investmentEvents, loans, budgets, templates };
     }, { isolationLevel: "RepeatableRead", timeout: 30000 });
 
     const exportedAt = new Date().toISOString();
@@ -149,11 +154,12 @@ export async function GET() {
       application: "WealthWise",
       schemaVersion: 1,
       exportedAt,
-      scope: "All recorded financial data for the signed-in account",
+      scope: "All recorded financial data and templates for the signed-in account",
       notes: [
         "Amounts and quantities are decimal strings in their original currencies and units.",
         "Dates use ISO 8601. Live market quotes and calculated portfolio valuations are not included.",
         "Investment transactions and events reference investmentAssets by assetId.",
+        "Templates contain reusable form values, not recorded transactions. Investment templates reference investmentAssets by assetId.",
         "This is a data export. Import and automatic restore are not currently supported.",
       ],
       counts: {
@@ -164,6 +170,7 @@ export async function GET() {
         investmentEvents: data.investmentEvents.length,
         loans: data.loans.length,
         budgets: data.budgets.length,
+        templates: data.templates.length,
       },
       data,
     };
