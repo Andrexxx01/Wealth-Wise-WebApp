@@ -1,5 +1,7 @@
 "use client";
 
+import { templateCopyName } from "./template-list-utils";
+
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { useFinance } from "@/features/finance/components/finance-provider";
@@ -24,13 +26,13 @@ export function InvestmentTemplateSummary({ template }: { template: InvestmentTe
   );
 }
 
-export default function InvestmentTemplateEditor({ template, onSaved, onCancel }: {
-  template?: InvestmentTemplate; onSaved: () => Promise<void>; onCancel: () => void;
+export default function InvestmentTemplateEditor({ template, onSaved, onCancel, duplicate = false }: {
+  duplicate?: boolean; template?: InvestmentTemplate; onSaved: () => Promise<void>; onCancel: () => void;
 }) {
   const { investmentPortfolioV2, isInvestmentPortfolioV2Loading, investmentPortfolioV2Error } = useFinance();
   const assets = investmentPortfolioV2?.data ?? [];
   const available = assets.filter((row) => row.instrumentType !== "DEPOSIT" || (row.principalBalance ?? 0) > 0);
-  const [name, setName] = useState(template?.name ?? "");
+  const [name, setName] = useState(duplicate && template ? templateCopyName(template.name) : template?.name ?? "");
   const [values, setValues] = useState<InvestmentTemplate["values"]>(template?.values ?? {
     assetId: "", type: "BUY", quantity: "", grossAmount: "", feeAmount: "0",
     currencyCode: investmentPortfolioV2?.meta.displayCurrency ?? "USD", notes: "",
@@ -53,13 +55,13 @@ export default function InvestmentTemplateEditor({ template, onSaved, onCancel }
     const problem = investmentTemplateError(parsed.data.values, assets);
     if (problem) { setError(problem); return; }
     setBusy(true); setError("");
-    try { await writeTemplate(parsed.data, template?.id); await onSaved(); }
+    try { await writeTemplate(parsed.data, duplicate ? undefined : template?.id); await onSaved(); }
     catch (error) { setError(error instanceof Error ? error.message : "Unable to save template."); }
     finally { setBusy(false); }
   }
   return (
     <form onSubmit={save} className="rounded-[28px] border border-slate-200 bg-white p-6">
-      <h2 className="text-xl font-bold text-slate-900">{template ? "Edit" : "Create"} Investment template</h2>
+      <h2 className="text-xl font-bold text-slate-900">{template && !duplicate ? "Edit" : "Create"} Investment template</h2>
       <p className="mt-2 text-sm text-slate-500">Use an existing asset. Review the amount, quantity, and transaction date each time you apply it.</p>
       {isInvestmentPortfolioV2Loading && <p className="mt-3 text-sm text-slate-500">Loading assets...</p>}
       {investmentPortfolioV2Error && <p role="alert" className="mt-3 text-sm text-red-600">{investmentPortfolioV2Error}</p>}

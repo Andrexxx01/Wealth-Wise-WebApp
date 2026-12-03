@@ -1,5 +1,7 @@
 "use client";
 
+import { templateCopyName } from "./template-list-utils";
+
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { CURRENCY_OPTIONS, LOAN_CATEGORY_OPTIONS, LOAN_STATUS_OPTIONS } from "@/constants/finance-options";
@@ -11,11 +13,11 @@ import { writeTemplate } from "./template-client";
 type LoanTemplate = Extract<FinanceTemplate, { kind: "LOAN" }>;
 const fieldClass = "mt-2 w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900";
 
-export default function LoanTemplateEditor({ template, onSaved, onCancel }: {
-  template?: LoanTemplate; onSaved: () => Promise<void>; onCancel: () => void;
+export default function LoanTemplateEditor({ template, onSaved, onCancel, duplicate = false }: {
+  duplicate?: boolean; template?: LoanTemplate; onSaved: () => Promise<void>; onCancel: () => void;
 }) {
   const { currentUser } = useCurrentUser();
-  const [name, setName] = useState(template?.name ?? "");
+  const [name, setName] = useState(duplicate && template ? templateCopyName(template.name) : template?.name ?? "");
   const [values, setValues] = useState<Omit<CreateLoanFormValues, "dueDate">>(template?.values ?? {
     title: "", lenderName: "", category: "PERSONAL", principalAmount: "",
     remainingBalance: "", monthlyPayment: "", currency: currentUser.currency,
@@ -31,7 +33,7 @@ export default function LoanTemplateEditor({ template, onSaved, onCancel }: {
     const parsed = templateSchema.safeParse({ kind: "LOAN", name, values });
     if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Invalid template."); return; }
     setBusy(true); setError("");
-    try { await writeTemplate(parsed.data, template?.id); await onSaved(); }
+    try { await writeTemplate(parsed.data, duplicate ? undefined : template?.id); await onSaved(); }
     catch (error) { setError(error instanceof Error ? error.message : "Unable to save template."); }
     finally { setBusy(false); }
   }
@@ -48,7 +50,7 @@ export default function LoanTemplateEditor({ template, onSaved, onCancel }: {
   ] as const;
   return (
     <form onSubmit={save} className="rounded-[28px] border border-slate-200 bg-white p-6">
-      <h2 className="text-xl font-bold text-slate-900">{template ? "Edit" : "Create"} Loan template</h2>
+      <h2 className="text-xl font-bold text-slate-900">{template && !duplicate ? "Edit" : "Create"} Loan template</h2>
       <p className="mt-2 text-sm text-slate-500">Choose the due date and review the starting balance each time you use this template.</p>
       <fieldset disabled={busy} className="mt-5 grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-semibold text-slate-900">Template name<input required minLength={2} maxLength={80} value={name} onChange={(e) => setName(e.target.value)} className={fieldClass} /></label>
