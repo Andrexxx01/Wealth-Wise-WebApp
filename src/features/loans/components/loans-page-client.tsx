@@ -1,5 +1,7 @@
 "use client";
 
+import ChartMonthRangeControls from "@/components/dashboard/chart-month-range-controls";
+import useChartMonthRange from "@/hooks/use-chart-month-range";
 import { useState } from "react";
 import { BarChartMock } from "@/components/dashboard/bar-chart-mock";
 import ChartCard from "@/components/dashboard/chart-card";
@@ -21,7 +23,6 @@ import {
 } from "@/lib/finance-calculations";
 import { buildLoanPayoffChartData } from "@/lib/finance-charts";
 import { buildLoanSummaryCards } from "@/lib/finance-summary-cards";
-import { getRecentFinanceMonthRangeLabel } from "@/lib/finance-period";
 import { formatCurrency, formatDate, formatPercentage } from "@/lib/formatters";
 import Link from "next/link";
 
@@ -44,6 +45,7 @@ function formatLoanStatus(status: string) {
 }
 
 export default function LoansPageClient() {
+  const chartRange = useChartMonthRange();
   const [isAddLoanOpen, setIsAddLoanOpen] = useState(false);
 
   const { loanItems, createLoan } = useFinance();
@@ -62,7 +64,7 @@ export default function LoansPageClient() {
   } = useConvertedFinanceItems();
 
   const hasLoanChartData =
-    isCurrencyConversionReady && convertedLoanItems.length > 0;
+    isCurrencyConversionReady;
 
   const loanSummaryCards = buildLoanSummaryCards({
     totalLoanBalance,
@@ -74,6 +76,7 @@ export default function LoansPageClient() {
 
   const loanPayoffChartData = buildLoanPayoffChartData({
     loanItems: convertedLoanItems,
+    monthBuckets: chartRange.monthBuckets,
   });
 
   const loanAccounts = buildLoanAccounts(loanItems);
@@ -112,16 +115,18 @@ export default function LoansPageClient() {
 
         <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.25fr_0.75fr]">
           <ChartCard
-            eyebrow="Loan Payoff Progress"
-            title="Repayment Trend"
-            badge={getRecentFinanceMonthRangeLabel()}
+            eyebrow="Recorded Loan Payoff"
+            title="Repaid Amount by Loan Start Month"
+            badge={chartRange.label}
           >
+            <ChartMonthRangeControls range={chartRange} />
+            <p className="mb-4 text-sm text-slate-500">Current principal minus remaining balance, grouped by the month each loan was created. This is not a monthly payment history.</p>
             {hasLoanChartData ? (
               <BarChartMock data={loanPayoffChartData} />
             ) : (
               <EmptyState
-                title="No loan chart yet"
-                description="Add your first loan to start tracking repayment progress over time."
+                title="Chart data unavailable"
+                description="Waiting for currency conversion. Please check your exchange-rate connection."
                 action={
                   <Button
                     type="button"

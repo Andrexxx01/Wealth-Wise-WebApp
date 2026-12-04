@@ -21,6 +21,7 @@ type BuildInvestmentV2ContributionChartDataParams = {
   displayCurrency: UserCurrency;
 
   fxRates: Record<string, number>;
+  monthBuckets?: FinanceMonthBucket[];
 };
 
 function normalizeChartValue(value: number, maxValue: number) {
@@ -43,18 +44,18 @@ function buildNormalizedMonthlyChartData(
   }));
 }
 
-function createMonthlyValues() {
-  return Array.from({ length: 6 }, () => 0);
+function createMonthlyValues(monthCount: number) {
+  return Array.from({ length: monthCount }, () => 0);
 }
 
 export function buildInvestmentV2ContributionChartData({
   contributions,
   displayCurrency,
   fxRates,
+  monthBuckets = buildRecentFinanceMonthBuckets(),
 }: BuildInvestmentV2ContributionChartDataParams): SingleBarChartItem[] {
-  const monthBuckets = buildRecentFinanceMonthBuckets();
 
-  const monthlyInvestment = createMonthlyValues();
+  const monthlyInvestment = createMonthlyValues(monthBuckets.length);
 
   contributions.forEach((transaction) => {
     const monthIndex = findFinanceMonthBucketIndex(
@@ -101,9 +102,9 @@ export function buildInvestmentV2ContributionChartData({
 
 export function buildMonthlyIncomeChartData({
   incomeItems,
+  monthBuckets = buildRecentFinanceMonthBuckets(),
 }: BuildMonthlyIncomeChartDataParams): SingleBarChartItem[] {
-  const monthBuckets = buildRecentFinanceMonthBuckets();
-  const monthlyIncome = createMonthlyValues();
+  const monthlyIncome = createMonthlyValues(monthBuckets.length);
 
   incomeItems.forEach((item) => {
     const monthIndex = findFinanceMonthBucketIndex(monthBuckets, item.receivedAt);
@@ -118,9 +119,9 @@ export function buildMonthlyIncomeChartData({
 
 export function buildMonthlyExpenseChartData({
   expenseItems,
+  monthBuckets = buildRecentFinanceMonthBuckets(),
 }: BuildMonthlyExpenseChartDataParams): SingleBarChartItem[] {
-  const monthBuckets = buildRecentFinanceMonthBuckets();
-  const monthlyExpenses = createMonthlyValues();
+  const monthlyExpenses = createMonthlyValues(monthBuckets.length);
 
   expenseItems.forEach((item) => {
     const monthIndex = findFinanceMonthBucketIndex(monthBuckets, item.spentAt);
@@ -135,9 +136,9 @@ export function buildMonthlyExpenseChartData({
 
 export function buildLoanPayoffChartData({
   loanItems,
+  monthBuckets = buildRecentFinanceMonthBuckets(),
 }: BuildLoanPayoffChartDataParams): SingleBarChartItem[] {
-  const monthBuckets = buildRecentFinanceMonthBuckets();
-  const monthlyPaidOffAmount = createMonthlyValues();
+  const monthlyPaidOffAmount = createMonthlyValues(monthBuckets.length);
 
   loanItems.forEach((item) => {
     const monthIndex = findFinanceMonthBucketIndex(monthBuckets, item.createdAt);

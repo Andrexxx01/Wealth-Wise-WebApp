@@ -8,9 +8,9 @@ export default function ChartCard({
   children,
 }: ChartCardProps) {
   return (
-    <Card className="rounded-[32px] border-slate-200 bg-white shadow-none">
+    <Card className="min-w-0 rounded-[32px] border-slate-200 bg-white shadow-none">
       <CardContent className="p-6">
-        <div className="mb-6 flex items-center justify-between gap-4">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
             {eyebrow ? (
               <p className="text-sm font-medium text-slate-500">{eyebrow}</p>

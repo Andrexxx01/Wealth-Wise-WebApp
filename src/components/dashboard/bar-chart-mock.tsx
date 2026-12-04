@@ -2,8 +2,8 @@ import type { BarChartMockProps, GroupedBarChartMockProps } from "@/types/ui";
 
 export function BarChartMock({ data }: BarChartMockProps) {
   return (
-    <div className="rounded-[28px] bg-slate-50 p-6">
-      <div className="flex h-72 gap-4">
+    <div className="overflow-x-auto rounded-[28px] bg-slate-50 p-6">
+      <div className="flex h-72 gap-4" style={{ minWidth: data.length > 6 ? data.length * 72 : undefined }}>
         {data.map((item) => (
           <div
             key={item.label}
@@ -16,7 +16,7 @@ export function BarChartMock({ data }: BarChartMockProps) {
               />
             </div>
 
-            <span className="shrink-0 text-sm font-medium text-slate-500">
+            <span className="shrink-0 whitespace-nowrap text-sm font-medium text-slate-500">
               {item.label}
             </span>
           </div>
@@ -32,8 +32,8 @@ export function GroupedBarChartMock({
   secondaryLabel = "Expense",
 }: GroupedBarChartMockProps) {
   return (
-    <div className="rounded-[28px] bg-slate-50 p-6">
-      <div className="flex h-72 gap-4">
+    <div className="overflow-x-auto rounded-[28px] bg-slate-50 p-6">
+      <div className="flex h-72 gap-4" style={{ minWidth: data.length > 6 ? data.length * 72 : undefined }}>
         {data.map((item) => (
           <div
             key={item.label}
@@ -51,7 +51,7 @@ export function GroupedBarChartMock({
               />
             </div>
 
-            <span className="text-sm font-medium text-slate-500">
+            <span className="whitespace-nowrap text-sm font-medium text-slate-500">
               {item.label}
             </span>
           </div>

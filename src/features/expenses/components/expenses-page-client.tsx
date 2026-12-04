@@ -1,5 +1,7 @@
 "use client";
 
+import ChartMonthRangeControls from "@/components/dashboard/chart-month-range-controls";
+import useChartMonthRange from "@/hooks/use-chart-month-range";
 import { useState } from "react";
 import BudgetSection from "@/features/budgets/components/budget-section";
 import { BarChartMock } from "@/components/dashboard/bar-chart-mock";
@@ -25,7 +27,6 @@ import { buildExpenseSummaryCards } from "@/lib/finance-summary-cards";
 import { formatCurrency, formatDate } from "@/lib/formatters";
 import {
   getElapsedDaysInReferenceMonth,
-  getRecentFinanceMonthRangeLabel,
 } from "@/lib/finance-period";
 import Link from "next/link";
 import { useConvertedFinanceItems } from "@/features/finance/hooks/use-converted-finance-items";
@@ -39,6 +40,7 @@ function formatExpenseCategory(category: string) {
 }
 
 export default function ExpensesPageClient() {
+  const chartRange = useChartMonthRange();
   const [isAddExpenseOpen, setIsAddExpenseOpen] = useState(false);
 
   const { expenseItems, createExpense } = useFinance();
@@ -57,7 +59,7 @@ export default function ExpensesPageClient() {
   } = useFinanceSummary();
 
   const hasExpenseChartData =
-    isCurrencyConversionReady && convertedExpenseItems.length > 0;
+    isCurrencyConversionReady;
 
   const averageDailySpend = calculateAverageDailySpend(
     totalExpenses,
@@ -74,6 +76,7 @@ export default function ExpensesPageClient() {
 
   const monthlyExpenseChartData = buildMonthlyExpenseChartData({
     expenseItems: convertedExpenseItems,
+    monthBuckets: chartRange.monthBuckets,
   });
 
   const expenseCategoryBreakdown = buildExpenseCategoryBreakdown({
@@ -121,14 +124,15 @@ export default function ExpensesPageClient() {
           <ChartCard
             eyebrow="Monthly Expense Trend"
             title="Spending Over Time"
-            badge={getRecentFinanceMonthRangeLabel()}
+            badge={chartRange.label}
           >
+            <ChartMonthRangeControls range={chartRange} />
             {hasExpenseChartData ? (
               <BarChartMock data={monthlyExpenseChartData} />
             ) : (
               <EmptyState
-                title="No expense chart yet"
-                description="Add your first expense record to start building your monthly spending trend."
+                title="Chart data unavailable"
+                description="Waiting for currency conversion. Please check your exchange-rate connection."
                 action={
                   <Button
                     type="button"

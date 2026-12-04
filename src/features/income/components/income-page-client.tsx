@@ -1,5 +1,7 @@
 "use client";
 
+import ChartMonthRangeControls from "@/components/dashboard/chart-month-range-controls";
+import useChartMonthRange from "@/hooks/use-chart-month-range";
 import { useState } from "react";
 import { BarChartMock } from "@/components/dashboard/bar-chart-mock";
 import ChartCard from "@/components/dashboard/chart-card";
@@ -17,7 +19,6 @@ import AddIncomeDialog from "@/features/income/components/add-income-dialog";
 import { buildMonthlyIncomeChartData } from "@/lib/finance-charts";
 import { sortRecentIncomeItems } from "@/lib/finance-calculations";
 import { buildIncomeSummaryCards } from "@/lib/finance-summary-cards";
-import { getRecentFinanceMonthRangeLabel } from "@/lib/finance-period";
 import { formatCurrency, formatDate, formatEnumLabel } from "@/lib/formatters";
 import Link from "next/link";
 
@@ -28,6 +29,7 @@ function formatIncomeFrequency(frequency: string) {
 }
 
 export default function IncomePageClient() {
+  const chartRange = useChartMonthRange();
   const [isAddIncomeOpen, setIsAddIncomeOpen] = useState(false);
 
   const { incomeItems, createIncome } = useFinance();
@@ -48,7 +50,7 @@ export default function IncomePageClient() {
 
   const hasCurrentMonthIncome = monthlyIncomeItems.length > 0;
   const hasIncomeChartData =
-    isCurrencyConversionReady && convertedIncomeItems.length > 0;
+    isCurrencyConversionReady;
 
   const incomeSummaryCards = buildIncomeSummaryCards({
     totalIncome,
@@ -60,6 +62,7 @@ export default function IncomePageClient() {
 
   const monthlyIncomeChartData = buildMonthlyIncomeChartData({
     incomeItems: convertedIncomeItems,
+    monthBuckets: chartRange.monthBuckets,
   });
 
   const incomeSources = monthlyIncomeItems.map((item) => ({
@@ -107,14 +110,15 @@ export default function IncomePageClient() {
           <ChartCard
             eyebrow="Monthly Income Trend"
             title="Income Growth"
-            badge={getRecentFinanceMonthRangeLabel()}
+            badge={chartRange.label}
           >
+            <ChartMonthRangeControls range={chartRange} />
             {hasIncomeChartData ? (
               <BarChartMock data={monthlyIncomeChartData} />
             ) : (
               <EmptyState
-                title="No income chart yet"
-                description="Add your first income record to start building your monthly income trend."
+                title="Chart data unavailable"
+                description="Waiting for currency conversion. Please check your exchange-rate connection."
                 action={
                   <Button
                     type="button"

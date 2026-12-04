@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 
+import ChartMonthRangeControls from "@/components/dashboard/chart-month-range-controls";
+import useChartMonthRange from "@/hooks/use-chart-month-range";
 import { useState } from "react";
 
 import { BarChartMock } from "@/components/dashboard/bar-chart-mock";
@@ -172,6 +174,7 @@ function getDeleteInvestmentAssetErrorMessage(error: unknown) {
 }
 
 export default function InvestmentsPageClient() {
+  const chartRange = useChartMonthRange();
   const [isAddInvestmentOpen, setIsAddInvestmentOpen] = useState(false);
 
   const [selectedEventAsset, setSelectedEventAsset] =
@@ -342,16 +345,14 @@ export default function InvestmentsPageClient() {
           displayCurrency: portfolioDisplayCurrency,
 
           fxRates: contributionFxRates,
+          monthBuckets: chartRange.monthBuckets,
         })
       : [];
-
-  const hasInvestmentContributions = investmentContributionsV2.length > 0;
 
   const canShowInvestmentChart =
     !isInvestmentContributionsV2Loading &&
     !investmentContributionsV2Error &&
-    contributionFxRates !== null &&
-    hasInvestmentContributions;
+    contributionFxRates !== null;
 
   const recentInvestmentTransactions = investmentTransactionsV2.slice(0, 10);
 
@@ -593,8 +594,9 @@ export default function InvestmentsPageClient() {
           <ChartCard
             eyebrow="Investment Activity"
             title="Investment Contributions"
-            badge="Last 6 Months"
+            badge={chartRange.label}
           >
+            <ChartMonthRangeControls range={chartRange} />
             {isInvestmentContributionsV2Loading ? (
               <div className="rounded-[28px] border border-slate-200 bg-slate-50 p-6">
                 <p className="text-sm text-slate-500">
@@ -611,8 +613,8 @@ export default function InvestmentsPageClient() {
               <BarChartMock data={investmentContributionChartData} />
             ) : (
               <EmptyState
-                title="No investment activity yet"
-                description="Add investment purchases or deposits to see your contribution activity over the last six months."
+                title="Chart data unavailable"
+                description="Waiting for portfolio currency rates. Please check the portfolio data connection."
                 action={
                   <Button
                     type="button"
