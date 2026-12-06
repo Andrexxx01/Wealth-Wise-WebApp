@@ -343,6 +343,25 @@ model Budget {
   @@index([userId, month])
 }
 
+model LoanPayment {
+  id              String   @id @default(cuid())
+  loanId          String
+  userId          String
+  requestKey      String   @db.Uuid
+  currency        Currency
+  principalAmount Decimal  @db.Decimal(12, 2)
+  interestAmount  Decimal  @db.Decimal(12, 2)
+  feeAmount       Decimal  @db.Decimal(12, 2)
+  paidAt          DateTime @db.Date
+  notes           String   @default("")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  loan Loan @relation(fields: [loanId, userId], references: [id, userId], onDelete: Cascade)
+  @@unique([userId, requestKey])
+  @@index([userId, paidAt])
+  @@index([loanId])
+}
+
 model Loan {
   id     String @id @default(cuid())
   userId String
@@ -363,6 +382,8 @@ model Loan {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  payments LoanPayment[]
+  @@unique([id, userId])
   @@index([userId])
   @@index([dueDate])
   @@index([status])

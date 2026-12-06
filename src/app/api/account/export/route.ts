@@ -146,7 +146,11 @@ export async function GET() {
         orderBy: { id: "asc" },
         select: { id: true, name: true, kind: true, values: true, createdAt: true, updatedAt: true },
       });
-      return { incomes, expenses, investmentAssets, investmentTransactions, investmentEvents, loans, budgets, templates };
+      const loanPayments = await tx.loanPayment.findMany({
+        where: { userId: auth.userId }, orderBy: { id: "asc" },
+        select: { id: true, loanId: true, currency: true, principalAmount: true, interestAmount: true, feeAmount: true, paidAt: true, notes: true, createdAt: true, updatedAt: true },
+      });
+      return { incomes, expenses, investmentAssets, investmentTransactions, investmentEvents, loans, budgets, templates, loanPayments };
     }, { isolationLevel: "RepeatableRead", timeout: 30000 });
 
     const exportedAt = new Date().toISOString();
@@ -160,6 +164,7 @@ export async function GET() {
         "Dates use ISO 8601. Live market quotes and calculated portfolio valuations are not included.",
         "Investment transactions and events reference investmentAssets by assetId.",
         "Templates contain reusable form values, not recorded transactions. Investment templates reference investmentAssets by assetId.",
+        "Loan payments reference loans by loanId. Their principal, interest and fees are already deducted from recorded cash; do not duplicate them as expenses.",
         "This is a data export. Import and automatic restore are not currently supported.",
       ],
       counts: {
@@ -169,6 +174,7 @@ export async function GET() {
         investmentTransactions: data.investmentTransactions.length,
         investmentEvents: data.investmentEvents.length,
         loans: data.loans.length,
+        loanPayments: data.loanPayments.length,
         budgets: data.budgets.length,
         templates: data.templates.length,
       },

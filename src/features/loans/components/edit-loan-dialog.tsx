@@ -28,6 +28,7 @@ export default function EditLoanDialog({
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<CreateLoanFormValues>({
     resolver: zodResolver(createLoanSchema),
@@ -54,7 +55,7 @@ export default function EditLoanDialog({
 
       onOpenChange(false);
     } catch (error) {
-      console.error("Failed to update loan:", error);
+      setError("root", { type: "server", message: error instanceof Error ? error.message : "Unable to update loan." });
     }
   }
 
@@ -75,6 +76,8 @@ export default function EditLoanDialog({
         />
       }
     >
+      {errors.root?.message && <p role="alert" className="mb-4 text-sm text-red-600">{errors.root.message}</p>}
+      <p className="mb-4 text-sm text-slate-500">Loans with payment history keep their principal and currency. Change the balance by editing payments.</p>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <FormInput
           label="Loan Title"

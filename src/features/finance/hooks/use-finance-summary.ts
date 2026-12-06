@@ -82,6 +82,7 @@ export function useFinanceSummary() {
     incomeItems: recordedIncomeItems,
     expenseItems: recordedExpenseItems,
     loanItems: recordedLoanItems,
+    loanPaymentItems, isLoanPaymentLoading, loanPaymentError,
     isIncomeLoading, incomeError,
     isExpenseLoading, expenseError,
     isLoanLoading, loanError,
@@ -487,13 +488,14 @@ export function useFinanceSummary() {
       incomeItems: recordedIncomeItems,
       expenseItems: recordedExpenseItems,
       loanItems: recordedLoanItems,
+      loanPaymentItems,
       portfolio: investmentPortfolioV2,
       displayCurrency,
     });
     const isNetWorthReady =
       !isIncomeLoading && !incomeError &&
       !isExpenseLoading && !expenseError &&
-      !isLoanLoading && !loanError &&
+      !isLoanLoading && !loanError && !isLoanPaymentLoading && !loanPaymentError &&
       isPortfolioValuationComplete && recordedNetWorth !== null;
 
     const netWorth = isNetWorthReady ? recordedNetWorth.netWorth : 0;
@@ -513,7 +515,7 @@ export function useFinanceSummary() {
     const isFinancialHealthDataReady =
       !isIncomeLoading && !incomeError &&
       !isExpenseLoading && !expenseError &&
-      !isLoanLoading && !loanError &&
+      !isLoanLoading && !loanError && !isLoanPaymentLoading && !loanPaymentError &&
       isCurrencyConversionReady && isPortfolioValuationComplete;
 
     const financialHealthScore = calculateFinancialHealthScore({
@@ -656,7 +658,7 @@ export function useFinanceSummary() {
       marketPriceAsOf: investmentPortfolioV2?.meta.marketPriceAsOf ?? null,
     };
   }, [
-    recordedIncomeItems, recordedExpenseItems, recordedLoanItems,
+    recordedIncomeItems, recordedExpenseItems, recordedLoanItems, loanPaymentItems, isLoanPaymentLoading, loanPaymentError,
     isIncomeLoading, incomeError, isExpenseLoading, expenseError,
     isLoanLoading, loanError,
     incomeItems,

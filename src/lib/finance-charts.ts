@@ -1,3 +1,4 @@
+import type { LoanPaymentItem } from "@/types/loan-payment";
 import type {
   BuildLoanPayoffChartDataParams,
   BuildMonthlyExpenseChartDataParams,
@@ -154,4 +155,20 @@ export function buildLoanPayoffChartData({
   });
 
   return buildNormalizedMonthlyChartData(monthlyPaidOffAmount, monthBuckets);
+}
+
+export function buildMonthlyLoanPaymentChartData({ payments, monthBuckets = buildRecentFinanceMonthBuckets(), displayCurrency, fxRates }: {
+  payments: LoanPaymentItem[]; monthBuckets?: FinanceMonthBucket[]; displayCurrency: UserCurrency; fxRates: Record<string, number>;
+}): SingleBarChartItem[] {
+  const values = createMonthlyValues(monthBuckets.length);
+  for (const payment of payments) {
+    const index = monthBuckets.findIndex((bucket) => bucket.key === payment.paidAt.slice(0, 7));
+    if (index < 0) continue;
+    const amount = convertCurrencyWithUsdRates({
+      amount: Number(payment.principalAmount) + Number(payment.interestAmount) + Number(payment.feeAmount),
+      fromCurrency: payment.currency, toCurrency: displayCurrency, usdRates: fxRates,
+    });
+    if (amount !== null) values[index] += amount;
+  }
+  return buildNormalizedMonthlyChartData(values, monthBuckets);
 }

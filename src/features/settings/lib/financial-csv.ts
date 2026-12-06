@@ -1,4 +1,5 @@
 export const EXPORT_COLLECTIONS = [
+  { key: "loanPayments", label: "Loan payments", columns: ["id", "loanId", "currency", "principalAmount", "interestAmount", "feeAmount", "paidAt", "notes", "createdAt", "updatedAt"] },
   { key: "templates", label: "Saved templates", columns: ["id", "name", "kind", "title", "category", "currency", "amount", "frequency", "type", "lenderName", "principalAmount", "remainingBalance", "monthlyPayment", "interestRate", "assetId", "quantity", "grossAmount", "feeAmount", "currencyCode", "notes", "createdAt", "updatedAt"] },
   { key: "budgets", label: "Monthly budgets", columns: ["id", "month", "category", "currency", "amount", "createdAt", "updatedAt"] },
   { key: "incomes", label: "Income", columns: ["id", "title", "category", "amount", "currency", "receivedAt", "frequency", "notes", "createdAt", "updatedAt"] },
@@ -12,7 +13,7 @@ export const EXPORT_COLLECTIONS = [
 export type ExportCollection = (typeof EXPORT_COLLECTIONS)[number]["key"];
 
 const numericColumns = new Set([
-  "amount", "manualPrice", "currentNav", "annualInterestRate", "couponRate",
+  "interestAmount", "amount", "manualPrice", "currentNav", "annualInterestRate", "couponRate",
   "faceValue", "quantity", "grossAmount", "feeAmount", "taxAmount",
   "principalAmount", "remainingBalance", "monthlyPayment", "interestRate",
 ]);

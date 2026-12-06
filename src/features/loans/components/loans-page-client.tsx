@@ -21,7 +21,7 @@ import {
   buildLoanAccounts,
   sortUpcomingLoanPayments,
 } from "@/lib/finance-calculations";
-import { buildLoanPayoffChartData } from "@/lib/finance-charts";
+import { buildMonthlyLoanPaymentChartData } from "@/lib/finance-charts";
 import { buildLoanSummaryCards } from "@/lib/finance-summary-cards";
 import { formatCurrency, formatDate, formatPercentage } from "@/lib/formatters";
 import Link from "next/link";
@@ -48,7 +48,7 @@ export default function LoansPageClient() {
   const chartRange = useChartMonthRange();
   const [isAddLoanOpen, setIsAddLoanOpen] = useState(false);
 
-  const { loanItems, createLoan } = useFinance();
+  const { loanItems, createLoan, loanPaymentItems, isLoanPaymentLoading, loanPaymentError } = useFinance();
 
   const {
     totalLoanBalance,
@@ -59,12 +59,12 @@ export default function LoansPageClient() {
   } = useFinanceSummary();
 
   const {
-    loanItems: convertedLoanItems,
+    usdToIdrRate,
     isCurrencyConversionReady,
   } = useConvertedFinanceItems();
 
   const hasLoanChartData =
-    isCurrencyConversionReady;
+    isCurrencyConversionReady && !isLoanPaymentLoading && !loanPaymentError;
 
   const loanSummaryCards = buildLoanSummaryCards({
     totalLoanBalance,
@@ -74,8 +74,10 @@ export default function LoansPageClient() {
     currency: displayCurrency,
   });
 
-  const loanPayoffChartData = buildLoanPayoffChartData({
-    loanItems: convertedLoanItems,
+  const loanPayoffChartData = buildMonthlyLoanPaymentChartData({
+    payments: loanPaymentItems,
+    displayCurrency,
+    fxRates: { USD: 1, ...(usdToIdrRate !== null ? { IDR: usdToIdrRate } : {}) },
     monthBuckets: chartRange.monthBuckets,
   });
 
@@ -94,6 +96,7 @@ export default function LoansPageClient() {
               <Button asChild variant="outline" className="h-12 rounded-2xl border-slate-300 bg-white px-6 font-semibold text-slate-900 hover:bg-slate-100">
                 <Link href="/loans/history">Loan History</Link>
               </Button>
+              <Button asChild variant="outline" className="h-12 rounded-2xl"><Link href="/loans/payments">Payment History</Link></Button>
               <Button type="button" onClick={() => setIsAddLoanOpen(true)} className="h-12 rounded-2xl bg-emerald-600 px-6 font-semibold text-white hover:bg-emerald-700">
                 Add Loan
               </Button>
@@ -115,18 +118,18 @@ export default function LoansPageClient() {
 
         <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.25fr_0.75fr]">
           <ChartCard
-            eyebrow="Recorded Loan Payoff"
-            title="Repaid Amount by Loan Start Month"
+            eyebrow="Actual Payment History"
+            title="Payments Over Time"
             badge={chartRange.label}
           >
             <ChartMonthRangeControls range={chartRange} />
-            <p className="mb-4 text-sm text-slate-500">Current principal minus remaining balance, grouped by the month each loan was created. This is not a monthly payment history.</p>
+            <p className="mb-4 text-sm text-slate-500">Recorded principal, interest, and fees grouped by actual payment month. Earlier balance reductions without payment records are not included.</p>
             {hasLoanChartData ? (
               <BarChartMock data={loanPayoffChartData} />
             ) : (
               <EmptyState
                 title="Chart data unavailable"
-                description="Waiting for currency conversion. Please check your exchange-rate connection."
+                description={loanPaymentError ?? "Waiting for payment data and currency conversion. Reload the page if needed."}
                 action={
                   <Button
                     type="button"

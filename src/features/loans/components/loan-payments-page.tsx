@@ -1,0 +1,99 @@
+"use client";
+import { useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { useFinance } from "@/features/finance/components/finance-provider";
+import { formatCurrency } from "@/lib/formatters";
+import { loanPaymentSchema } from "@/features/loans/lib/payment-schema";
+import type { LoanPaymentItem } from "@/types/loan-payment";
+
+const fieldClass = "mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900";
+function localToday() {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+function PaymentForm({ payment, onClose }: { payment?: LoanPaymentItem; onClose: () => void }) {
+  const { loanItems, addLoanPayment, updateLoanPayment } = useFinance();
+  const [loanId, setLoanId] = useState(payment?.loanId ?? "");
+  const [values, setValues] = useState({
+    principalAmount: payment?.principalAmount ?? "", interestAmount: payment?.interestAmount ?? "0",
+    feeAmount: payment?.feeAmount ?? "0", paidAt: payment?.paidAt ?? localToday(), notes: payment?.notes ?? "",
+  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const flight = useRef(false), requestKey = useRef<string | null>(null);
+  const loan = loanItems.find((item) => item.id === loanId);
+  function set(field: keyof typeof values, value: string) { setValues((previous) => ({ ...previous, [field]: value })); }
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    if (flight.current) return;
+    const parsed = loanPaymentSchema.safeParse(values);
+    if (!loan) { setError("Select a loan."); return; }
+    if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Invalid payment."); return; }
+    flight.current = true; setBusy(true); setError("");
+    try {
+      if (payment) await updateLoanPayment(loanId, payment.id, parsed.data);
+      else {
+        requestKey.current ??= crypto.randomUUID();
+        await addLoanPayment(loanId, { ...parsed.data, requestKey: requestKey.current });
+      }
+      onClose();
+    } catch (error) { setError(error instanceof Error ? error.message : "Unable to save payment."); }
+    finally { flight.current = false; setBusy(false); }
+  }
+  return (
+    <form onSubmit={save} className="rounded-[28px] border border-slate-200 bg-white p-6">
+      <h2 className="text-xl font-bold text-slate-900">{payment ? "Edit" : "Record"} payment</h2>
+      <p className="mt-2 text-sm text-slate-500">Record only payments not yet reflected in the current loan balance. Principal reduces the loan balance. Principal, interest, and fees reduce recorded cash. Do not record this same payment again in Expenses.</p>
+      <fieldset disabled={busy} className="mt-5 grid gap-4 sm:grid-cols-2">
+        <label className="text-sm font-semibold text-slate-900">Loan<select required disabled={!!payment} value={loanId} onChange={(e) => {
+          const selected = loanItems.find((item) => item.id === e.target.value); setLoanId(e.target.value);
+          if (selected) set("principalAmount", String(Math.min(selected.remainingBalance, selected.monthlyPayment)));
+        }} className={fieldClass}><option value="">Select a loan</option>{loanItems.map((item) => <option key={item.id} value={item.id}>{item.title} — {item.currency} {item.remainingBalance}</option>)}</select></label>
+        <label className="text-sm font-semibold text-slate-900">Payment date<input required type="date" value={values.paidAt} onChange={(e) => set("paidAt", e.target.value)} className={fieldClass} /></label>
+        {(["principalAmount", "interestAmount", "feeAmount"] as const).map((field) => <label key={field} className="text-sm font-semibold text-slate-900">{field === "principalAmount" ? "Principal paid" : field === "interestAmount" ? "Interest paid" : "Fees"} {loan?.currency}<input required type="number" min="0" max="9999999999.99" step="0.01" value={values[field]} onChange={(e) => set(field, e.target.value)} className={fieldClass} /></label>)}
+        <label className="text-sm font-semibold text-slate-900 sm:col-span-2">Notes<textarea maxLength={200} value={values.notes} onChange={(e) => set("notes", e.target.value)} className={fieldClass} /></label>
+      </fieldset>
+      {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
+      <div className="mt-5 flex gap-3"><Button type="submit" disabled={busy}>{busy ? "Saving..." : "Save payment"}</Button><Button type="button" variant="outline" disabled={busy} onClick={onClose}>Cancel</Button></div>
+    </form>
+  );
+}
+export default function LoanPaymentsPage() {
+  const { loanItems, loanPaymentItems, isLoanLoading, loanError, isLoanPaymentLoading, loanPaymentError, deleteLoanPayment } = useFinance();
+  const [editor, setEditor] = useState<LoanPaymentItem | "new" | null>(null);
+  const [filter, setFilter] = useState("ALL"), [page, setPage] = useState(1);
+  const [busy, setBusy] = useState(false), [error, setError] = useState("");
+  const rows = loanPaymentItems.filter((item) => filter === "ALL" || item.loanId === filter)
+    .toSorted((a, b) => b.paidAt.localeCompare(a.paidAt) || b.createdAt.localeCompare(a.createdAt));
+  const pages = Math.max(1, Math.ceil(rows.length / 6)), currentPage = Math.min(page, pages);
+  const unavailable = isLoanLoading || isLoanPaymentLoading || !!loanError || !!loanPaymentError;
+  async function remove(payment: LoanPaymentItem) {
+    if (busy || !window.confirm("Delete this payment? Its principal amount will be restored to the loan balance and its cash deduction removed.")) return;
+    setBusy(true); setError("");
+    try { await deleteLoanPayment(payment.loanId, payment.id); if (editor !== "new" && editor?.id === payment.id) setEditor(null); }
+    catch (error) { setError(error instanceof Error ? error.message : "Unable to delete payment."); }
+    finally { setBusy(false); }
+  }
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4"><div><h1 className="text-3xl font-black text-slate-900">Loan Payments</h1><p className="mt-2 text-slate-500">Actual dated payments. Earlier balance reductions are not converted into estimated payment history.</p></div><div className="flex gap-3"><Button variant="outline" asChild><Link href="/loans">Back to Loans</Link></Button><Button disabled={busy || unavailable || !loanItems.length} onClick={() => { setEditor("new"); setError(""); }}>Record Payment</Button></div></div>
+      {(loanError || loanPaymentError) && <p role="alert" className="text-red-600">{loanError || loanPaymentError} Reload the page to try again.</p>}
+      {(isLoanLoading || isLoanPaymentLoading) && <p className="text-slate-500">Loading loans and payments...</p>}
+      {error && <p role="alert" className="text-red-600">{error}</p>}
+      {editor && !unavailable && <PaymentForm key={editor === "new" ? "new" : editor.id} payment={editor === "new" ? undefined : editor} onClose={() => setEditor(null)} />}
+      <label className="block max-w-xl text-sm font-semibold text-slate-900">Filter loan<select value={filter} onChange={(e) => { setFilter(e.target.value); setPage(1); }} className={fieldClass}><option value="ALL">All loans</option>{loanItems.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
+      {!unavailable && !rows.length && <p className="rounded-2xl bg-white p-6 text-slate-600">No recorded payments for this selection.</p>}
+      <div className="grid gap-4 md:grid-cols-2">
+        {rows.slice((currentPage - 1) * 6, currentPage * 6).map((item) => <article key={item.id} className="rounded-[28px] border border-slate-200 bg-white p-6">
+          <h2 className="break-words text-lg font-bold text-slate-900">{loanItems.find((loan) => loan.id === item.loanId)?.title ?? "Loan"}</h2><p className="mt-2 text-sm text-slate-500">{item.paidAt}</p>
+          <p className="mt-3 font-bold text-slate-900">{formatCurrency(Number(item.principalAmount) + Number(item.interestAmount) + Number(item.feeAmount), item.currency)}</p>
+          <p className="mt-2 text-sm text-slate-500">Principal {formatCurrency(Number(item.principalAmount), item.currency)} · Interest {formatCurrency(Number(item.interestAmount), item.currency)} · Fees {formatCurrency(Number(item.feeAmount), item.currency)}</p>
+          {item.notes && <p className="mt-2 break-words text-sm text-slate-600">{item.notes}</p>}
+          <div className="mt-5 flex gap-3"><Button variant="outline" disabled={busy || unavailable} onClick={() => setEditor(item)}>Edit</Button><Button variant="outline" disabled={busy || unavailable} onClick={() => void remove(item)}>Delete</Button></div>
+        </article>)}
+      </div>
+      {pages > 1 && <nav aria-label="Payment pages" className="flex items-center gap-4"><Button variant="outline" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Previous</Button><span className="text-slate-600">{currentPage} / {pages}</span><Button variant="outline" disabled={currentPage === pages} onClick={() => setPage(currentPage + 1)}>Next</Button></nav>}
+    </div>
+  );
+}

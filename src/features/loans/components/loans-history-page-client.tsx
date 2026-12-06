@@ -218,7 +218,7 @@ export default function LoansHistoryPageClient() {
               <RecordActionButtons
                 onEdit={() => handleOpenEditLoan(item)}
                 onDelete={() => deleteLoan(item.id)}
-                deleteConfirmMessage="Are you sure you want to delete this loan record?"
+                deleteConfirmMessage="Delete this loan and all linked payments? Their recorded cash deductions will also be removed."
               />
             </div>
           </DashboardListItem>

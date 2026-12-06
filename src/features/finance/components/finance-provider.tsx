@@ -1,4 +1,6 @@
 "use client";
+import { getLoanPayments, mutateLoanPayment } from "@/features/loans/api/loan-payment-api";
+import type { LoanPaymentItem, LoanPaymentPayload, LoanPaymentResult } from "@/types/loan-payment";
 
 import {
   createContext,
@@ -159,6 +161,27 @@ export default function FinanceProvider({ children }: FinanceProviderProps) {
   // =====================================================
   // LOAN STATE
   // =====================================================
+
+  const [loanPaymentItems, setLoanPaymentItems] = useState<LoanPaymentItem[]>([]);
+  const [isLoanPaymentLoading, setIsLoanPaymentLoading] = useState(true);
+  const [loanPaymentError, setLoanPaymentError] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    getLoanPayments().then((items) => { if (active) setLoanPaymentItems(items); })
+      .catch((error: unknown) => { if (active) setLoanPaymentError(error instanceof Error ? error.message : "Unable to load payments."); })
+      .finally(() => { if (active) setIsLoanPaymentLoading(false); });
+    return () => { active = false; };
+  }, []);
+  function applyLoanPaymentResult(result: LoanPaymentResult) {
+    setLoanItems((items) => items.map((loan) => loan.id === result.loan.id ? result.loan : loan));
+    setLoanPaymentItems((items) => {
+      const remaining = items.filter((item) => item.id !== result.deletedId && item.id !== result.payment?.id);
+      return result.payment ? [result.payment, ...remaining] : remaining;
+    });
+  }
+  async function addLoanPayment(loanId: string, payload: LoanPaymentPayload) { applyLoanPaymentResult(await mutateLoanPayment(loanId, payload)); }
+  async function updateLoanPayment(loanId: string, paymentId: string, payload: LoanPaymentPayload) { applyLoanPaymentResult(await mutateLoanPayment(loanId, payload, paymentId)); }
+  async function deleteLoanPayment(loanId: string, paymentId: string) { applyLoanPaymentResult(await mutateLoanPayment(loanId, undefined, paymentId, true)); }
 
   const [loanItems, setLoanItems] = useState<LoanItem[]>([]);
 
@@ -684,6 +707,7 @@ export default function FinanceProvider({ children }: FinanceProviderProps) {
 
   async function deleteLoan(loanId: string) {
     await deleteLoanItem(loanId);
+    setLoanPaymentItems((items) => items.filter((item) => item.loanId !== loanId));
 
     setLoanItems((currentItems) =>
       currentItems.filter((item) => item.id !== loanId),
@@ -703,6 +727,8 @@ export default function FinanceProvider({ children }: FinanceProviderProps) {
   // =====================================================
 
   const value: FinanceContextValue = {
+    loanPaymentItems, isLoanPaymentLoading, loanPaymentError,
+    addLoanPayment, updateLoanPayment, deleteLoanPayment,
     incomeItems,
     expenseItems,
     loanItems,

@@ -1,3 +1,4 @@
+import type { LoanPaymentItem, LoanPaymentPayload } from "@/types/loan-payment";
 import type { ReactNode } from "react";
 import type { ExpenseItem } from "@/types/expense";
 import type {
@@ -21,6 +22,13 @@ export type FinanceContextValue = {
   incomeItems: IncomeItem[];
   expenseItems: ExpenseItem[];
   loanItems: LoanItem[];
+  loanPaymentItems: LoanPaymentItem[];
+  isLoanPaymentLoading: boolean;
+  loanPaymentError: string | null;
+  addLoanPayment: (loanId: string, payload: LoanPaymentPayload) => Promise<void>;
+  updateLoanPayment: (loanId: string, paymentId: string, payload: LoanPaymentPayload) => Promise<void>;
+  deleteLoanPayment: (loanId: string, paymentId: string) => Promise<void>;
+
 
   investmentPortfolioV2: InvestmentValuationsResponse | null;
 

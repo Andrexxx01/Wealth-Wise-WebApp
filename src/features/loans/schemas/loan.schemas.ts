@@ -95,16 +95,4 @@ export const createLoanSchema = z
         message: "Monthly payment must be greater than 0 for active or overdue loans.",
       });
     }
-
-    if (
-      Number.isFinite(monthlyPayment) &&
-      Number.isFinite(remainingBalance) &&
-      monthlyPayment > remainingBalance
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["monthlyPayment"],
-        message: "Monthly payment cannot be greater than remaining balance.",
-      });
-    }
   });

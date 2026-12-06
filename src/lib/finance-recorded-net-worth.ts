@@ -1,3 +1,4 @@
+import type { LoanPaymentItem } from "@/types/loan-payment";
 import { convertCurrencyWithUsdRates } from "@/lib/currency-conversion";
 import type { IncomeItem } from "@/types/income";
 import type { ExpenseItem } from "@/types/expense";
@@ -6,15 +7,16 @@ import type { InvestmentValuationsResponse } from "@/types/investment-v2";
 import type { UserCurrency } from "@/types/user-subscription";
 
 /** Estimate from recorded activity, with a zero opening cash balance.
- * Loan records supply liabilities only; cash receipts/repayments must be
- * recorded in income/expenses. No monthly scheduled payment is deducted here.
+ * Loan records supply liabilities only. Explicit loan payments reduce cash;
+ * loan receipts and legacy repayments need separate records. Scheduled payments are not deducted.
  */
 export function calculateRecordedNetWorth({
-  incomeItems, expenseItems, loanItems, portfolio, displayCurrency,
+  incomeItems, expenseItems, loanItems, portfolio, displayCurrency, loanPaymentItems = [],
 }: {
   incomeItems: IncomeItem[];
   expenseItems: ExpenseItem[];
   loanItems: LoanItem[];
+  loanPaymentItems?: LoanPaymentItem[];
   portfolio: InvestmentValuationsResponse | null;
   displayCurrency: UserCurrency;
 }): { availableCash: number; netWorth: number } | null {
@@ -49,6 +51,11 @@ export function calculateRecordedNetWorth({
     const amount = convert(item.netTransactionCashFlow, item.transactionCurrencyCode);
     if (amount === null) return null;
     availableCash += amount;
+  }
+  for (const payment of loanPaymentItems) {
+    const amount = convert(Number(payment.principalAmount) + Number(payment.interestAmount) + Number(payment.feeAmount), payment.currency);
+    if (amount === null) return null;
+    availableCash -= amount;
   }
   for (const item of loanItems) {
     const amount = convert(item.remainingBalance, item.currency);
