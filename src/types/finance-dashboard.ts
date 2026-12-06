@@ -1,3 +1,4 @@
+import type { FinanceMonthBucket } from "@/lib/finance-period";
 import type { ExpenseItem } from "@/types/expense";
 import type { IncomeItem } from "@/types/income";
 import type { UserCurrency } from "@/types/user-subscription";
@@ -35,6 +36,7 @@ export type CashFlowChartItem = {
 };
 
 export type BuildCashFlowChartDataParams = {
+  monthBuckets?: FinanceMonthBucket[];
   incomeItems: IncomeItem[];
   expenseItems: ExpenseItem[];
 };

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import MonthlyCashFlowChart from "@/components/dashboard/monthly-cash-flow-chart";
 import DashboardCardHeader from "@/components/dashboard/dashboard-card-header";
 import DashboardListItem from "@/components/dashboard/dashboard-list-item";
 import EmptyState from "@/components/dashboard/empty-state";
@@ -126,6 +127,8 @@ export default function AnalysisPageClient() {
       />
 
       <InvestmentPerformanceSummary />
+
+      <MonthlyCashFlowChart />
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[0.95fr_1.05fr]">
         <Card className="rounded-[32px] border-slate-200 bg-white shadow-none">

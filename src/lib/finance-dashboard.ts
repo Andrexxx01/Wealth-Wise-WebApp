@@ -54,9 +54,8 @@ function normalizeChartValue(value: number, maxValue: number) {
 export function buildCashFlowChartData({
   incomeItems,
   expenseItems,
+  monthBuckets = buildRecentFinanceMonthBuckets(),
 }: BuildCashFlowChartDataParams): CashFlowChartItem[] {
-  const monthBuckets = buildRecentFinanceMonthBuckets();
-
   const monthlyIncome = Array.from({ length: monthBuckets.length }, () => 0);
   const monthlyExpenses = Array.from({ length: monthBuckets.length }, () => 0);
 

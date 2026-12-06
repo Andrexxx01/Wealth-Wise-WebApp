@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { GroupedBarChartMock } from "@/components/dashboard/bar-chart-mock";
-import ChartCard from "@/components/dashboard/chart-card";
+import MonthlyCashFlowChart from "@/components/dashboard/monthly-cash-flow-chart";
 import DashboardCardHeader from "@/components/dashboard/dashboard-card-header";
 import DashboardListItem from "@/components/dashboard/dashboard-list-item";
 import EmptyState from "@/components/dashboard/empty-state";
@@ -13,13 +12,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useFinance } from "@/features/finance/components/finance-provider";
 import { useFinanceSummary } from "@/features/finance/hooks/use-finance-summary";
 import InvestmentPerformanceSummary from "@/features/investments/components/investment-performance-summary";
-import { useConvertedFinanceItems } from "@/features/finance/hooks/use-converted-finance-items";
 import {
-  buildCashFlowChartData,
   buildQuickSnapshotItems,
 } from "@/lib/finance-dashboard";
 import { buildDashboardSummaryCards } from "@/lib/finance-summary-cards";
-import { getRecentFinanceMonthRangeLabel } from "@/lib/finance-period";
 import { formatCurrency, formatDate, formatPercentage } from "@/lib/formatters";
 import { useCurrentUser } from "@/features/auth/components/current-user-provider";
 
@@ -54,17 +50,8 @@ export default function DashboardPageClient() {
     displayCurrency,
   } = useFinanceSummary();
 
-  const {
-    incomeItems: convertedIncomeItems,
-    expenseItems: convertedExpenseItems,
-    isCurrencyConversionReady,
-  } = useConvertedFinanceItems();
-
   const { currentUser } = useCurrentUser();
 
-  const hasCashFlowData =
-    isCurrencyConversionReady &&
-    (convertedIncomeItems.length > 0 || convertedExpenseItems.length > 0);
   const hasInvestmentData =
     (investmentPortfolioV2?.summary.totalAssets ?? 0) > 0 ||
     investmentTransactionsV2.length > 0;
@@ -92,11 +79,6 @@ export default function DashboardPageClient() {
     currency: displayCurrency,
   });
 
-  const cashFlowChartData = buildCashFlowChartData({
-    incomeItems: convertedIncomeItems,
-    expenseItems: convertedExpenseItems,
-  });
-
   return (
     <div className="space-y-8">
       <SectionHeader
@@ -120,42 +102,7 @@ export default function DashboardPageClient() {
       <InvestmentPerformanceSummary />
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.3fr_0.7fr]">
-        <ChartCard
-          eyebrow="Monthly Cash Flow"
-          title="Income vs Expense"
-          badge={getRecentFinanceMonthRangeLabel()}
-        >
-          {hasCashFlowData ? (
-            <GroupedBarChartMock
-              data={cashFlowChartData}
-              primaryLabel="Income"
-              secondaryLabel="Expense"
-            />
-          ) : (
-            <EmptyState
-              title="No cash flow data yet"
-              description="Add income or expense records to start building your monthly cash flow chart."
-              action={
-                <div className="flex flex-col gap-3 sm:flex-row">
-                  <Button
-                    asChild
-                    className="h-11 rounded-2xl bg-emerald-600 px-5 font-semibold text-white hover:bg-emerald-700"
-                  >
-                    <Link href="/income">Add Income</Link>
-                  </Button>
-
-                  <Button
-                    asChild
-                    variant="outline"
-                    className="h-11 rounded-2xl border-slate-300 bg-white px-5 font-semibold text-slate-900 hover:bg-slate-100"
-                  >
-                    <Link href="/expenses">Add Expense</Link>
-                  </Button>
-                </div>
-              }
-            />
-          )}
-        </ChartCard>
+        <MonthlyCashFlowChart />
 
         <Card className="rounded-[32px] border-slate-200 bg-white shadow-none">
           <CardContent className="p-6">
