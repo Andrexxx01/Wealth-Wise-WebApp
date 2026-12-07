@@ -42,6 +42,7 @@ function buildNormalizedMonthlyChartData(
   return monthBuckets.map((bucket, index) => ({
     label: bucket.label,
     value: normalizeChartValue(monthlyValues[index], maxValue),
+    amount: monthlyValues[index],
   }));
 }
 

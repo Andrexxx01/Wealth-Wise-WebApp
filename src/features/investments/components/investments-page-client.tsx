@@ -610,7 +610,7 @@ export default function InvestmentsPageClient() {
                 </p>
               </div>
             ) : canShowInvestmentChart ? (
-              <BarChartMock data={investmentContributionChartData} />
+              <BarChartMock data={investmentContributionChartData} currency={portfolioDisplayCurrency} label="Contributions" />
             ) : (
               <EmptyState
                 title="Chart data unavailable"

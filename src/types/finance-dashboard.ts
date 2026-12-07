@@ -33,6 +33,8 @@ export type CashFlowChartItem = {
   label: string;
   primaryValue: number;
   secondaryValue: number;
+  primaryAmount: number;
+  secondaryAmount: number;
 };
 
 export type BuildCashFlowChartDataParams = {

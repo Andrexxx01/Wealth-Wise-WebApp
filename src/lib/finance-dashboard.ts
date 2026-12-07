@@ -82,6 +82,8 @@ export function buildCashFlowChartData({
 
   return monthBuckets.map((bucket, index) => ({
     label: bucket.label,
+    primaryAmount: monthlyIncome[index],
+    secondaryAmount: monthlyExpenses[index],
     primaryValue: normalizeChartValue(monthlyIncome[index], maxValue),
     secondaryValue: normalizeChartValue(monthlyExpenses[index], maxValue),
   }));

@@ -6,6 +6,7 @@ import type { LoanItem } from "@/types/loan";
 export type SingleBarChartItem = {
   label: string;
   value: number;
+  amount?: number;
 };
 
 export type BuildMonthlyIncomeChartDataParams = {

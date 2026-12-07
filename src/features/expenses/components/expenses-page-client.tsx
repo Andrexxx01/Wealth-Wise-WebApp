@@ -128,7 +128,7 @@ export default function ExpensesPageClient() {
           >
             <ChartMonthRangeControls range={chartRange} />
             {hasExpenseChartData ? (
-              <BarChartMock data={monthlyExpenseChartData} />
+              <BarChartMock data={monthlyExpenseChartData} currency={displayCurrency} label="Expense" />
             ) : (
               <EmptyState
                 title="Chart data unavailable"

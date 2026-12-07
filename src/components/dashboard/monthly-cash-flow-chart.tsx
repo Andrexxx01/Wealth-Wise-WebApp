@@ -21,7 +21,7 @@ export default function MonthlyCashFlowChart() {
       <p className="mb-4 text-sm text-slate-500">This range applies to this chart only. Income and Expense records are shown in {displayCurrency}; loan payments have a separate chart on Loans.</p>
       {error ? <p role="alert" className="rounded-2xl bg-red-50 p-4 text-sm text-red-600">{error} Reload the page to try again.</p>
         : loading ? <p role="status" className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-500">Loading records and currency conversion...</p>
-        : <GroupedBarChartMock data={data} primaryLabel="Income" secondaryLabel="Expense" />}
+        : <GroupedBarChartMock currency={displayCurrency} data={data} primaryLabel="Income" secondaryLabel="Expense" />}
       {!error && !loading && !data.some((item) => item.primaryValue > 0 || item.secondaryValue > 0) &&
         <p role="status" className="mt-3 text-sm text-slate-500">No Income or Expense activity in the selected months.</p>}
     </ChartCard>

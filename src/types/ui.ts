@@ -1,3 +1,4 @@
+import type { UserCurrency } from "@/types/user-subscription";
 import type { ReactNode } from "react";
 
 export type SummaryCardTone = "default" | "positive" | "warning" | "danger";
@@ -20,12 +21,15 @@ export type SectionHeaderProps = {
 export type BarChartItem = {
   label: string;
   value: number;
+  amount?: number;
 };
 
 export type GroupedBarChartItem = {
   label: string;
   primaryValue: number;
   secondaryValue: number;
+  primaryAmount?: number;
+  secondaryAmount?: number;
 };
 
 export type ChartCardProps = {
@@ -37,10 +41,13 @@ export type ChartCardProps = {
 
 export type BarChartMockProps = {
   data: BarChartItem[];
+  currency?: UserCurrency;
+  label?: string;
 };
 
 export type GroupedBarChartMockProps = {
   data: GroupedBarChartItem[];
+  currency?: UserCurrency;
   primaryLabel?: string;
   secondaryLabel?: string;
 };

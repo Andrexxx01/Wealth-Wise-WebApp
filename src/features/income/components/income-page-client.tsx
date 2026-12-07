@@ -114,7 +114,7 @@ export default function IncomePageClient() {
           >
             <ChartMonthRangeControls range={chartRange} />
             {hasIncomeChartData ? (
-              <BarChartMock data={monthlyIncomeChartData} />
+              <BarChartMock data={monthlyIncomeChartData} currency={displayCurrency} label="Income" />
             ) : (
               <EmptyState
                 title="Chart data unavailable"

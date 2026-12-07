@@ -125,7 +125,7 @@ export default function LoansPageClient() {
             <ChartMonthRangeControls range={chartRange} />
             <p className="mb-4 text-sm text-slate-500">Recorded principal, interest, and fees grouped by actual payment month. Earlier balance reductions without payment records are not included.</p>
             {hasLoanChartData ? (
-              <BarChartMock data={loanPayoffChartData} />
+              <BarChartMock data={loanPayoffChartData} currency={displayCurrency} label="Payments" />
             ) : (
               <EmptyState
                 title="Chart data unavailable"
