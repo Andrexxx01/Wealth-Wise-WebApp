@@ -4,6 +4,7 @@ import type { IncomeItem } from "@/types/income";
 import type { LoanItem } from "@/types/loan";
 
 export type SingleBarChartItem = {
+  month?: string;
   label: string;
   value: number;
   amount?: number;

@@ -81,6 +81,7 @@ export function buildCashFlowChartData({
   const maxValue = Math.max(...monthlyIncome, ...monthlyExpenses, 0);
 
   return monthBuckets.map((bucket, index) => ({
+    month: bucket.key,
     label: bucket.label,
     primaryAmount: monthlyIncome[index],
     secondaryAmount: monthlyExpenses[index],

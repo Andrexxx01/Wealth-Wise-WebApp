@@ -19,12 +19,14 @@ export type SectionHeaderProps = {
 };
 
 export type BarChartItem = {
+  month?: string;
   label: string;
   value: number;
   amount?: number;
 };
 
 export type GroupedBarChartItem = {
+  month?: string;
   label: string;
   primaryValue: number;
   secondaryValue: number;

@@ -30,6 +30,7 @@ export type BuildQuickSnapshotItemsParams = {
 };
 
 export type CashFlowChartItem = {
+  month: string;
   label: string;
   primaryValue: number;
   secondaryValue: number;

@@ -1,15 +1,43 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { buildMonthlyChartCsv, canExportMonthlyChart, monthlyChartCsvFilename } from "@/lib/finance-chart-csv";
 import { formatCurrency } from "@/lib/formatters";
 import type { UserCurrency } from "@/types/user-subscription";
 import type { BarChartMockProps, GroupedBarChartMockProps } from "@/types/ui";
 
 type Series = { label: string; height: number; amount?: number };
-type Month = { label: string; series: Series[] };
+type Month = { month?: string; label: string; series: Series[] };
 
 function MonthlyBars({ months, currency }: { months: Month[]; currency: UserCurrency }) {
   const [selectedLabel, setSelectedLabel] = useState<string | null>(null);
+  const [exportMessage, setExportMessage] = useState("");
+  const [exportError, setExportError] = useState("");
+  const exportReady = canExportMonthlyChart(months);
+
+  function downloadCsv() {
+    setExportMessage("");
+    setExportError("");
+    try {
+      const blob = new Blob([buildMonthlyChartCsv(months, currency)], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      try {
+        link.href = url;
+        link.download = monthlyChartCsvFilename(months, currency);
+        document.body.appendChild(link);
+        link.click();
+      } finally {
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+      }
+      setExportMessage("Download requested. Check your browser downloads.");
+    } catch {
+      setExportError("Unable to export this chart. Please try again.");
+    }
+  }
+
   const selected = months.find((month) => month.label === selectedLabel);
   const describe = (month: Month) => `${month.label}: ${month.series.map((series) =>
     `${series.label} ${series.amount === undefined ? "Unavailable" : `${formatCurrency(series.amount, currency)} ${currency}`}`,
@@ -17,7 +45,13 @@ function MonthlyBars({ months, currency }: { months: Month[]; currency: UserCurr
 
   return (
     <div className="rounded-[28px] bg-slate-50 p-6">
-      <p className="mb-4 text-sm text-slate-500">Hover, tap, or focus a month to view its amounts.</p>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-slate-500">Hover, tap, or focus a month to view its amounts.</p>
+        <Button type="button" variant="outline" onClick={downloadCsv} disabled={!exportReady}>Export chart CSV</Button>
+      </div>
+      <p className="mb-4 text-sm text-slate-500">CSV includes all months in the displayed range, including zero values. Amounts use {currency}.</p>
+      {exportMessage && <p role="status" className="mb-4 text-sm text-emerald-600">{exportMessage}</p>}
+      {exportError && <p role="alert" className="mb-4 text-sm text-red-600">{exportError}</p>}
       <div className="overflow-x-auto pb-2">
         <div className="flex h-72 gap-4" style={{ minWidth: months.length > 6 ? months.length * 72 : undefined }}>
           {months.map((month) => (
@@ -56,11 +90,11 @@ function MonthlyBars({ months, currency }: { months: Month[]; currency: UserCurr
 }
 
 export function BarChartMock({ data, currency = "USD", label = "Amount" }: BarChartMockProps) {
-  return <MonthlyBars currency={currency} months={data.map((item) => ({ label: item.label, series: [{ label, height: item.value, amount: item.amount }] }))} />;
+  return <MonthlyBars currency={currency} months={data.map((item) => ({ month: item.month, label: item.label, series: [{ label, height: item.value, amount: item.amount }] }))} />;
 }
 
 export function GroupedBarChartMock({ data, currency = "USD", primaryLabel = "Income", secondaryLabel = "Expense" }: GroupedBarChartMockProps) {
-  return <MonthlyBars currency={currency} months={data.map((item) => ({ label: item.label, series: [
+  return <MonthlyBars currency={currency} months={data.map((item) => ({ month: item.month, label: item.label, series: [
     { label: primaryLabel, height: item.primaryValue, amount: item.primaryAmount },
     { label: secondaryLabel, height: item.secondaryValue, amount: item.secondaryAmount },
   ] }))} />;

@@ -40,6 +40,7 @@ function buildNormalizedMonthlyChartData(
   const maxValue = Math.max(...monthlyValues, 0);
 
   return monthBuckets.map((bucket, index) => ({
+    month: bucket.key,
     label: bucket.label,
     value: normalizeChartValue(monthlyValues[index], maxValue),
     amount: monthlyValues[index],
