@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import ChartRangeSummary from "@/components/dashboard/chart-range-summary";
 import { Button } from "@/components/ui/button";
 import { buildMonthlyChartCsv, canExportMonthlyChart, monthlyChartCsvFilename } from "@/lib/finance-chart-csv";
 import { formatCurrency } from "@/lib/formatters";
@@ -82,6 +83,7 @@ function MonthlyBars({ months, currency }: { months: Month[]; currency: UserCurr
           {selected.series.map((series) => <p key={series.label}>{series.label}: {series.amount === undefined ? "Unavailable" : `${formatCurrency(series.amount, currency)} ${currency}`}</p>)}
         </> : <p>Select a month to see its values.</p>}
       </div>
+      <ChartRangeSummary months={months} currency={currency} />
       {months[0]?.series.length > 1 && <div className="mt-6 flex flex-wrap items-center gap-6 text-sm text-slate-600">
         {months[0].series.map((series, index) => <div key={series.label} className="flex items-center gap-2"><span className={`h-3 w-3 rounded-full ${index === 0 ? "bg-emerald-500" : "bg-slate-300"}`} />{series.label}</div>)}
       </div>}
