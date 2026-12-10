@@ -1,5 +1,6 @@
 "use client";
 
+import ChartCategoryFilter from "@/components/dashboard/chart-category-filter";
 import ChartMonthRangeControls from "@/components/dashboard/chart-month-range-controls";
 import useChartMonthRange from "@/hooks/use-chart-month-range";
 import { useState } from "react";
@@ -15,6 +16,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useFinance } from "@/features/finance/components/finance-provider";
 import { useFinanceSummary } from "@/features/finance/hooks/use-finance-summary";
 import { useConvertedFinanceItems } from "@/features/finance/hooks/use-converted-finance-items";
+import { INCOME_CATEGORY_OPTIONS } from "@/constants/finance-options";
 import AddIncomeDialog from "@/features/income/components/add-income-dialog";
 import { buildMonthlyIncomeChartData } from "@/lib/finance-charts";
 import { sortRecentIncomeItems } from "@/lib/finance-calculations";
@@ -30,9 +32,11 @@ function formatIncomeFrequency(frequency: string) {
 
 export default function IncomePageClient() {
   const chartRange = useChartMonthRange();
+  const [chartCategory, setChartCategory] = useState("ALL");
+  const chartCategoryLabel = INCOME_CATEGORY_OPTIONS.find((option) => option.value === chartCategory)?.label ?? "All categories";
   const [isAddIncomeOpen, setIsAddIncomeOpen] = useState(false);
 
-  const { incomeItems, createIncome } = useFinance();
+  const { incomeItems, createIncome, isIncomeLoading, incomeError } = useFinance();
 
   const {
     totalIncome,
@@ -45,12 +49,13 @@ export default function IncomePageClient() {
 
   const {
     incomeItems: convertedIncomeItems,
+    exchangeRateError,
     isCurrencyConversionReady,
   } = useConvertedFinanceItems();
 
   const hasCurrentMonthIncome = monthlyIncomeItems.length > 0;
-  const hasIncomeChartData =
-    isCurrencyConversionReady;
+  const chartError = incomeError ?? (!isCurrencyConversionReady ? exchangeRateError : null);
+  const hasIncomeChartData = isCurrencyConversionReady && !isIncomeLoading && !chartError;
 
   const incomeSummaryCards = buildIncomeSummaryCards({
     totalIncome,
@@ -61,7 +66,7 @@ export default function IncomePageClient() {
   });
 
   const monthlyIncomeChartData = buildMonthlyIncomeChartData({
-    incomeItems: convertedIncomeItems,
+    incomeItems: convertedIncomeItems.filter((item) => chartCategory === "ALL" || item.category === chartCategory),
     monthBuckets: chartRange.monthBuckets,
   });
 
@@ -113,12 +118,17 @@ export default function IncomePageClient() {
             badge={chartRange.label}
           >
             <ChartMonthRangeControls range={chartRange} />
+            <ChartCategoryFilter value={chartCategory} options={INCOME_CATEGORY_OPTIONS} onChange={setChartCategory} />
+            <p className="mb-4 text-sm text-slate-500">Showing {chartCategoryLabel} in the applied month range. Other page summaries use all categories for the current month.</p>
             {hasIncomeChartData ? (
-              <BarChartMock data={monthlyIncomeChartData} currency={displayCurrency} label="Income" />
+              <>
+                <BarChartMock key={chartCategory} data={monthlyIncomeChartData} currency={displayCurrency} label={`Income — ${chartCategoryLabel}`} />
+                {!monthlyIncomeChartData.some((month) => (month.amount ?? 0) !== 0) && <p role="status" className="mt-3 text-sm text-slate-500">No income activity for this category in the applied month range.</p>}
+              </>
             ) : (
               <EmptyState
-                title="Chart data unavailable"
-                description="Waiting for currency conversion. Please check your exchange-rate connection."
+                title={chartError ? "Chart data unavailable" : "Loading chart data"}
+                description={chartError ?? "Waiting for records and currency conversion."}
                 action={
                   <Button
                     type="button"

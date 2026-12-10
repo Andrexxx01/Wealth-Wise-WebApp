@@ -1,5 +1,6 @@
 "use client";
 
+import ChartCategoryFilter from "@/components/dashboard/chart-category-filter";
 import ChartMonthRangeControls from "@/components/dashboard/chart-month-range-controls";
 import useChartMonthRange from "@/hooks/use-chart-month-range";
 import { useState } from "react";
@@ -41,12 +42,15 @@ function formatExpenseCategory(category: string) {
 
 export default function ExpensesPageClient() {
   const chartRange = useChartMonthRange();
+  const [chartCategory, setChartCategory] = useState("ALL");
+  const chartCategoryLabel = EXPENSE_CATEGORY_OPTIONS.find((option) => option.value === chartCategory)?.label ?? "All categories";
   const [isAddExpenseOpen, setIsAddExpenseOpen] = useState(false);
 
-  const { expenseItems, createExpense } = useFinance();
+  const { expenseItems, createExpense, isExpenseLoading, expenseError } = useFinance();
 
   const {
     expenseItems: convertedExpenseItems,
+    exchangeRateError,
     displayCurrency,
     isCurrencyConversionReady,
   } = useConvertedFinanceItems();
@@ -58,8 +62,8 @@ export default function ExpensesPageClient() {
     monthlyExpenseItems,
   } = useFinanceSummary();
 
-  const hasExpenseChartData =
-    isCurrencyConversionReady;
+  const chartError = expenseError ?? (!isCurrencyConversionReady ? exchangeRateError : null);
+  const hasExpenseChartData = isCurrencyConversionReady && !isExpenseLoading && !chartError;
 
   const averageDailySpend = calculateAverageDailySpend(
     totalExpenses,
@@ -75,7 +79,7 @@ export default function ExpensesPageClient() {
   });
 
   const monthlyExpenseChartData = buildMonthlyExpenseChartData({
-    expenseItems: convertedExpenseItems,
+    expenseItems: convertedExpenseItems.filter((item) => chartCategory === "ALL" || item.category === chartCategory),
     monthBuckets: chartRange.monthBuckets,
   });
 
@@ -127,12 +131,17 @@ export default function ExpensesPageClient() {
             badge={chartRange.label}
           >
             <ChartMonthRangeControls range={chartRange} />
+            <ChartCategoryFilter value={chartCategory} options={EXPENSE_CATEGORY_OPTIONS} onChange={setChartCategory} />
+            <p className="mb-4 text-sm text-slate-500">Showing {chartCategoryLabel} in the applied month range. Other page summaries use all categories for the current month.</p>
             {hasExpenseChartData ? (
-              <BarChartMock data={monthlyExpenseChartData} currency={displayCurrency} label="Expense" />
+              <>
+                <BarChartMock key={chartCategory} data={monthlyExpenseChartData} currency={displayCurrency} label={`Expense — ${chartCategoryLabel}`} />
+                {!monthlyExpenseChartData.some((month) => (month.amount ?? 0) !== 0) && <p role="status" className="mt-3 text-sm text-slate-500">No expense activity for this category in the applied month range.</p>}
+              </>
             ) : (
               <EmptyState
-                title="Chart data unavailable"
-                description="Waiting for currency conversion. Please check your exchange-rate connection."
+                title={chartError ? "Chart data unavailable" : "Loading chart data"}
+                description={chartError ?? "Waiting for records and currency conversion."}
                 action={
                   <Button
                     type="button"
