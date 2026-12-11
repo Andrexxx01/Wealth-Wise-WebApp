@@ -393,6 +393,7 @@ export type InvestmentRecentTransactionsV2Response = {
 
 export type InvestmentContributionV2Item = {
   id: string;
+  category: InvestmentAssetCategory;
 
   type: "BUY" | "OPEN";
 

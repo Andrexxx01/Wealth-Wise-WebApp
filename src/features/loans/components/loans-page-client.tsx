@@ -1,5 +1,7 @@
 "use client";
 
+import ChartCategoryFilter from "@/components/dashboard/chart-category-filter";
+import { convertCurrencyWithUsdRates } from "@/lib/currency-conversion";
 import ChartMonthRangeControls from "@/components/dashboard/chart-month-range-controls";
 import useChartMonthRange from "@/hooks/use-chart-month-range";
 import { useState } from "react";
@@ -46,9 +48,11 @@ function formatLoanStatus(status: string) {
 
 export default function LoansPageClient() {
   const chartRange = useChartMonthRange();
+  const [chartCategory, setChartCategory] = useState("ALL");
+  const chartCategoryLabel = LOAN_CATEGORY_OPTIONS.find((option) => option.value === chartCategory)?.label ?? "All categories";
   const [isAddLoanOpen, setIsAddLoanOpen] = useState(false);
 
-  const { loanItems, createLoan, loanPaymentItems, isLoanPaymentLoading, loanPaymentError } = useFinance();
+  const { loanItems, createLoan, isLoanLoading, loanError, loanPaymentItems, isLoanPaymentLoading, loanPaymentError } = useFinance();
 
   const {
     totalLoanBalance,
@@ -60,11 +64,20 @@ export default function LoansPageClient() {
 
   const {
     usdToIdrRate,
-    isCurrencyConversionReady,
+    exchangeRateError,
   } = useConvertedFinanceItems();
 
-  const hasLoanChartData =
-    isCurrencyConversionReady && !isLoanPaymentLoading && !loanPaymentError;
+  const matchingLoanIds = new Set(loanItems.filter((loan) => loan.category === chartCategory).map((loan) => loan.id));
+  const chartPayments = loanPaymentItems.filter((payment) => chartCategory === "ALL" || matchingLoanIds.has(payment.loanId));
+  const chartFxRates = { USD: 1, ...(usdToIdrRate !== null ? { IDR: usdToIdrRate } : {}) };
+  const chartFxReady = chartPayments.every((payment) =>
+    !chartRange.monthBuckets.some((bucket) => bucket.key === payment.paidAt.slice(0, 7)) || convertCurrencyWithUsdRates({
+      amount: Number(payment.principalAmount) + Number(payment.interestAmount) + Number(payment.feeAmount),
+      fromCurrency: payment.currency, toCurrency: displayCurrency, usdRates: chartFxRates,
+    }) !== null,
+  );
+  const chartError = loanPaymentError ?? loanError ?? (!chartFxReady ? exchangeRateError : null);
+  const hasLoanChartData = !isLoanLoading && !isLoanPaymentLoading && !chartError && chartFxReady;
 
   const loanSummaryCards = buildLoanSummaryCards({
     totalLoanBalance,
@@ -75,9 +88,9 @@ export default function LoansPageClient() {
   });
 
   const loanPayoffChartData = buildMonthlyLoanPaymentChartData({
-    payments: loanPaymentItems,
+    payments: chartPayments,
     displayCurrency,
-    fxRates: { USD: 1, ...(usdToIdrRate !== null ? { IDR: usdToIdrRate } : {}) },
+    fxRates: chartFxRates,
     monthBuckets: chartRange.monthBuckets,
   });
 
@@ -123,13 +136,18 @@ export default function LoansPageClient() {
             badge={chartRange.label}
           >
             <ChartMonthRangeControls range={chartRange} />
+            <ChartCategoryFilter value={chartCategory} options={LOAN_CATEGORY_OPTIONS} onChange={setChartCategory} />
+            <p className="mb-4 text-sm text-slate-500">Showing {chartCategoryLabel} payments in the applied range, including paid-off loans. Loan summary cards and account lists use all categories.</p>
             <p className="mb-4 text-sm text-slate-500">Recorded principal, interest, and fees grouped by actual payment month. Earlier balance reductions without payment records are not included.</p>
             {hasLoanChartData ? (
-              <BarChartMock data={loanPayoffChartData} currency={displayCurrency} label="Payments" />
+              <>
+                <BarChartMock key={chartCategory} data={loanPayoffChartData} currency={displayCurrency} label={`Payments — ${chartCategoryLabel}`} />
+                {!loanPayoffChartData.some((month) => (month.amount ?? 0) !== 0) && <p role="status" className="mt-3 text-sm text-slate-500">No payments for this category in the applied month range.</p>}
+              </>
             ) : (
               <EmptyState
                 title="Chart data unavailable"
-                description={loanPaymentError ?? "Waiting for payment data and currency conversion. Reload the page if needed."}
+                description={chartError ?? "Waiting for loan accounts, payment data, and complete currency rates for the selected payments. Reload the page if needed."}
                 action={
                   <Button
                     type="button"

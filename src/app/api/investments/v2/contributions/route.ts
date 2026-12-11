@@ -26,6 +26,8 @@ export async function GET() {
         },
       },
 
+      include: { asset: { select: { category: true } } },
+
       orderBy: [
         {
           transactedAt: "asc",
@@ -39,6 +41,7 @@ export async function GET() {
     const data: InvestmentContributionV2Item[] = transactions.map(
       (transaction) => ({
         id: transaction.id,
+        category: transaction.asset.category,
 
         type: transaction.type as "BUY" | "OPEN",
 

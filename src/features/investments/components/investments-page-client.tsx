@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 
+import ChartCategoryFilter from "@/components/dashboard/chart-category-filter";
+import { convertCurrencyWithUsdRates } from "@/lib/currency-conversion";
+import { findFinanceMonthBucketIndex } from "@/lib/finance-period";
 import ChartMonthRangeControls from "@/components/dashboard/chart-month-range-controls";
 import useChartMonthRange from "@/hooks/use-chart-month-range";
 import { useState } from "react";
@@ -175,6 +178,9 @@ function getDeleteInvestmentAssetErrorMessage(error: unknown) {
 
 export default function InvestmentsPageClient() {
   const chartRange = useChartMonthRange();
+  const [chartCategory, setChartCategory] = useState("ALL");
+  const chartCategoryOptions = INVESTMENT_CATEGORY_FILTER_OPTIONS.filter((option) => option.value !== "ALL");
+  const chartCategoryLabel = chartCategoryOptions.find((option) => option.value === chartCategory)?.label ?? "All categories";
   const [isAddInvestmentOpen, setIsAddInvestmentOpen] = useState(false);
 
   const [selectedEventAsset, setSelectedEventAsset] =
@@ -337,10 +343,18 @@ export default function InvestmentsPageClient() {
   const contributionFxRates =
     investmentPortfolioV2?.meta.fxRates.rates ?? null;
 
+  const chartContributions = investmentContributionsV2.filter((item) => chartCategory === "ALL" || item.category === chartCategory);
+  const chartFxReady = contributionFxRates !== null && chartContributions.every((item) =>
+    findFinanceMonthBucketIndex(chartRange.monthBuckets, item.transactedAt) < 0 || convertCurrencyWithUsdRates({
+      amount: item.grossAmount + item.feeAmount, fromCurrency: item.currencyCode,
+      toCurrency: portfolioDisplayCurrency, usdRates: contributionFxRates,
+    }) !== null,
+  );
+
   const investmentContributionChartData =
     contributionFxRates !== null
       ? buildInvestmentV2ContributionChartData({
-          contributions: investmentContributionsV2,
+          contributions: chartContributions,
 
           displayCurrency: portfolioDisplayCurrency,
 
@@ -352,7 +366,7 @@ export default function InvestmentsPageClient() {
   const canShowInvestmentChart =
     !isInvestmentContributionsV2Loading &&
     !investmentContributionsV2Error &&
-    contributionFxRates !== null;
+    isPortfolioSummaryReady && chartFxReady;
 
   const recentInvestmentTransactions = investmentTransactionsV2.slice(0, 10);
 
@@ -597,6 +611,8 @@ export default function InvestmentsPageClient() {
             badge={chartRange.label}
           >
             <ChartMonthRangeControls range={chartRange} />
+            <ChartCategoryFilter value={chartCategory} options={chartCategoryOptions} onChange={setChartCategory} />
+            <p className="mb-4 text-sm text-slate-500">Showing {chartCategoryLabel} contributions in the applied range, including purchases for closed assets. Portfolio cards and asset-list filters are independent.</p>
             {isInvestmentContributionsV2Loading ? (
               <div className="rounded-[28px] border border-slate-200 bg-slate-50 p-6">
                 <p className="text-sm text-slate-500">
@@ -610,11 +626,14 @@ export default function InvestmentsPageClient() {
                 </p>
               </div>
             ) : canShowInvestmentChart ? (
-              <BarChartMock data={investmentContributionChartData} currency={portfolioDisplayCurrency} label="Contributions" />
+              <>
+                <BarChartMock key={chartCategory} data={investmentContributionChartData} currency={portfolioDisplayCurrency} label={`Contributions — ${chartCategoryLabel}`} />
+                {!investmentContributionChartData.some((month) => (month.amount ?? 0) !== 0) && <p role="status" className="mt-3 text-sm text-slate-500">No contributions for this category in the applied month range.</p>}
+              </>
             ) : (
               <EmptyState
                 title="Chart data unavailable"
-                description="Waiting for portfolio currency rates. Please check the portfolio data connection."
+                description={investmentPortfolioV2Error ?? "Waiting for portfolio data and complete currency rates for the selected contributions. Reload the page if needed."}
                 action={
                   <Button
                     type="button"
