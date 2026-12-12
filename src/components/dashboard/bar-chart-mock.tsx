@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import ChartPeriodComparison from "@/components/dashboard/chart-period-comparison";
 import ChartRangeSummary from "@/components/dashboard/chart-range-summary";
 import { Button } from "@/components/ui/button";
 import { buildMonthlyChartCsv, canExportMonthlyChart, monthlyChartCsvFilename } from "@/lib/finance-chart-csv";
@@ -11,7 +12,7 @@ import type { BarChartMockProps, GroupedBarChartMockProps } from "@/types/ui";
 type Series = { label: string; height: number; amount?: number };
 type Month = { month?: string; label: string; series: Series[] };
 
-function MonthlyBars({ months, currency }: { months: Month[]; currency: UserCurrency }) {
+function MonthlyBars({ months, currency, previousMonths }: { months: Month[]; currency: UserCurrency; previousMonths?: Month[] | null }) {
   const [selectedLabel, setSelectedLabel] = useState<string | null>(null);
   const [exportMessage, setExportMessage] = useState("");
   const [exportError, setExportError] = useState("");
@@ -84,6 +85,7 @@ function MonthlyBars({ months, currency }: { months: Month[]; currency: UserCurr
         </> : <p>Select a month to see its values.</p>}
       </div>
       <ChartRangeSummary months={months} currency={currency} />
+      {previousMonths !== undefined && <ChartPeriodComparison months={months} previousMonths={previousMonths} currency={currency} />}
       {months[0]?.series.length > 1 && <div className="mt-6 flex flex-wrap items-center gap-6 text-sm text-slate-600">
         {months[0].series.map((series, index) => <div key={series.label} className="flex items-center gap-2"><span className={`h-3 w-3 rounded-full ${index === 0 ? "bg-emerald-500" : "bg-slate-300"}`} />{series.label}</div>)}
       </div>}
@@ -91,13 +93,15 @@ function MonthlyBars({ months, currency }: { months: Month[]; currency: UserCurr
   );
 }
 
-export function BarChartMock({ data, currency = "USD", label = "Amount" }: BarChartMockProps) {
-  return <MonthlyBars currency={currency} months={data.map((item) => ({ month: item.month, label: item.label, series: [{ label, height: item.value, amount: item.amount }] }))} />;
+export function BarChartMock({ data, previousData, currency = "USD", label = "Amount" }: BarChartMockProps) {
+  const toMonths = (items: typeof data) => items.map((item) => ({ month: item.month, label: item.label, series: [{ label, height: item.value, amount: item.amount }] }));
+  return <MonthlyBars currency={currency} months={toMonths(data)} previousMonths={previousData == null ? previousData : toMonths(previousData)} />;
 }
 
-export function GroupedBarChartMock({ data, currency = "USD", primaryLabel = "Income", secondaryLabel = "Expense" }: GroupedBarChartMockProps) {
-  return <MonthlyBars currency={currency} months={data.map((item) => ({ month: item.month, label: item.label, series: [
+export function GroupedBarChartMock({ data, previousData, currency = "USD", primaryLabel = "Income", secondaryLabel = "Expense" }: GroupedBarChartMockProps) {
+  const toMonths = (items: typeof data) => items.map((item) => ({ month: item.month, label: item.label, series: [
     { label: primaryLabel, height: item.primaryValue, amount: item.primaryAmount },
     { label: secondaryLabel, height: item.secondaryValue, amount: item.secondaryAmount },
-  ] }))} />;
+  ] }));
+  return <MonthlyBars currency={currency} months={toMonths(data)} previousMonths={previousData == null ? previousData : toMonths(previousData)} />;
 }

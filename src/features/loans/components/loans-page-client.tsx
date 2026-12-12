@@ -94,6 +94,20 @@ export default function LoansPageClient() {
     monthBuckets: chartRange.monthBuckets,
   });
 
+  const previousLoanPaymentChartData = buildMonthlyLoanPaymentChartData({
+    payments: chartPayments,
+    displayCurrency,
+    fxRates: chartFxRates,
+    monthBuckets: chartRange.previousMonthBuckets,
+  });
+  const previousPaymentFxReady = chartPayments.every((payment) =>
+    !chartRange.previousMonthBuckets.some((bucket) => bucket.key === payment.paidAt.slice(0, 7)) || convertCurrencyWithUsdRates({
+      amount: Number(payment.principalAmount) + Number(payment.interestAmount) + Number(payment.feeAmount),
+      fromCurrency: payment.currency, toCurrency: displayCurrency, usdRates: chartFxRates,
+    }) !== null,
+  );
+
+
   const loanAccounts = buildLoanAccounts(loanItems);
   const upcomingPayments = sortUpcomingLoanPayments(loanItems, 4);
 
@@ -141,7 +155,7 @@ export default function LoansPageClient() {
             <p className="mb-4 text-sm text-slate-500">Recorded principal, interest, and fees grouped by actual payment month. Earlier balance reductions without payment records are not included.</p>
             {hasLoanChartData ? (
               <>
-                <BarChartMock key={chartCategory} data={loanPayoffChartData} currency={displayCurrency} label={`Payments — ${chartCategoryLabel}`} />
+                <BarChartMock key={chartCategory} data={loanPayoffChartData} previousData={previousPaymentFxReady ? previousLoanPaymentChartData : null} currency={displayCurrency} label={`Payments — ${chartCategoryLabel}`} />
                 {!loanPayoffChartData.some((month) => (month.amount ?? 0) !== 0) && <p role="status" className="mt-3 text-sm text-slate-500">No payments for this category in the applied month range.</p>}
               </>
             ) : (

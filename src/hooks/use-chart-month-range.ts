@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { buildChartMonthBuckets, chartMonthRangeError, defaultChartMonthRange, type ChartMonthRange } from "@/lib/finance-chart-range";
+import { buildPreviousChartMonthBuckets, buildChartMonthBuckets, chartMonthRangeError, defaultChartMonthRange, type ChartMonthRange } from "@/lib/finance-chart-range";
 
 export default function useChartMonthRange() {
   const [range, setRange] = useState(defaultChartMonthRange);
@@ -19,6 +19,6 @@ export default function useChartMonthRange() {
     setRange(recent); setDraft(recent); setError("");
   }
   function change(next: ChartMonthRange) { setDraft(next); setError(""); }
-  return { draft, change, apply, reset, error, monthBuckets,
+  return { draft, change, apply, reset, error, monthBuckets, previousMonthBuckets: buildPreviousChartMonthBuckets(range),
     label: monthBuckets[0].label + " – " + monthBuckets[monthBuckets.length - 1].label };
 }

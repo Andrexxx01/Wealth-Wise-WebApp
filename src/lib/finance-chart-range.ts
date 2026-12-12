@@ -33,3 +33,12 @@ export function buildChartMonthBuckets(range: ChartMonthRange): FinanceMonthBuck
     return { key: String(year).padStart(4, "0") + "-" + String(month + 1).padStart(2, "0"), label: label + " '" + String(year).padStart(4, "0").slice(-2) };
   });
 }
+
+export function buildPreviousChartMonthBuckets(range: ChartMonthRange): FinanceMonthBucket[] {
+  if (chartMonthRangeError(range)) return [];
+  const start = monthIndex(range.start)!, end = monthIndex(range.end)!;
+  const count = end - start + 1;
+  if (start - count < 12) return [];
+  const key = (index: number) => `${String(Math.floor(index / 12)).padStart(4, "0")}-${String(index % 12 + 1).padStart(2, "0")}`;
+  return buildChartMonthBuckets({ start: key(start - count), end: key(start - 1) });
+}

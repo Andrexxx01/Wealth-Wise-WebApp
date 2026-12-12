@@ -43,12 +43,14 @@ export type ChartCardProps = {
 
 export type BarChartMockProps = {
   data: BarChartItem[];
+  previousData?: BarChartItem[] | null;
   currency?: UserCurrency;
   label?: string;
 };
 
 export type GroupedBarChartMockProps = {
   data: GroupedBarChartItem[];
+  previousData?: GroupedBarChartItem[] | null;
   currency?: UserCurrency;
   primaryLabel?: string;
   secondaryLabel?: string;

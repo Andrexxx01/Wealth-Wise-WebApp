@@ -70,6 +70,11 @@ export default function IncomePageClient() {
     monthBuckets: chartRange.monthBuckets,
   });
 
+  const previousIncomeChartData = buildMonthlyIncomeChartData({
+    incomeItems: convertedIncomeItems.filter((item) => chartCategory === "ALL" || item.category === chartCategory),
+    monthBuckets: chartRange.previousMonthBuckets,
+  });
+
   const incomeSources = monthlyIncomeItems.map((item) => ({
     id: item.id,
     name: item.title,
@@ -122,7 +127,7 @@ export default function IncomePageClient() {
             <p className="mb-4 text-sm text-slate-500">Showing {chartCategoryLabel} in the applied month range. Other page summaries use all categories for the current month.</p>
             {hasIncomeChartData ? (
               <>
-                <BarChartMock key={chartCategory} data={monthlyIncomeChartData} currency={displayCurrency} label={`Income — ${chartCategoryLabel}`} />
+                <BarChartMock key={chartCategory} data={monthlyIncomeChartData} previousData={previousIncomeChartData} currency={displayCurrency} label={`Income — ${chartCategoryLabel}`} />
                 {!monthlyIncomeChartData.some((month) => (month.amount ?? 0) !== 0) && <p role="status" className="mt-3 text-sm text-slate-500">No income activity for this category in the applied month range.</p>}
               </>
             ) : (

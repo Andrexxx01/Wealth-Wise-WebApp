@@ -363,6 +363,25 @@ export default function InvestmentsPageClient() {
         })
       : [];
 
+  const previousContributionChartData =
+    contributionFxRates !== null
+      ? buildInvestmentV2ContributionChartData({
+          contributions: chartContributions,
+
+          displayCurrency: portfolioDisplayCurrency,
+
+          fxRates: contributionFxRates,
+          monthBuckets: chartRange.previousMonthBuckets,
+        })
+      : [];
+  const previousContributionFxReady = contributionFxRates !== null && chartContributions.every((item) =>
+    findFinanceMonthBucketIndex(chartRange.previousMonthBuckets, item.transactedAt) < 0 || convertCurrencyWithUsdRates({
+      amount: item.grossAmount + item.feeAmount, fromCurrency: item.currencyCode,
+      toCurrency: portfolioDisplayCurrency, usdRates: contributionFxRates,
+    }) !== null,
+  );
+
+
   const canShowInvestmentChart =
     !isInvestmentContributionsV2Loading &&
     !investmentContributionsV2Error &&
@@ -627,7 +646,7 @@ export default function InvestmentsPageClient() {
               </div>
             ) : canShowInvestmentChart ? (
               <>
-                <BarChartMock key={chartCategory} data={investmentContributionChartData} currency={portfolioDisplayCurrency} label={`Contributions — ${chartCategoryLabel}`} />
+                <BarChartMock key={chartCategory} data={investmentContributionChartData} previousData={previousContributionFxReady ? previousContributionChartData : null} currency={portfolioDisplayCurrency} label={`Contributions — ${chartCategoryLabel}`} />
                 {!investmentContributionChartData.some((month) => (month.amount ?? 0) !== 0) && <p role="status" className="mt-3 text-sm text-slate-500">No contributions for this category in the applied month range.</p>}
               </>
             ) : (
