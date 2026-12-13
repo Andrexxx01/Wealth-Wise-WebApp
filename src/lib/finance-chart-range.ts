@@ -42,3 +42,27 @@ export function buildPreviousChartMonthBuckets(range: ChartMonthRange): FinanceM
   const key = (index: number) => `${String(Math.floor(index / 12)).padStart(4, "0")}-${String(index % 12 + 1).padStart(2, "0")}`;
   return buildChartMonthBuckets({ start: key(start - count), end: key(start - 1) });
 }
+
+export const CHART_MONTH_PRESETS = [
+  { value: "THIS_MONTH", label: "This month" },
+  { value: "LAST_3", label: "Last 3 months" },
+  { value: "LAST_6", label: "Last 6 months" },
+  { value: "LAST_12", label: "Last 12 months" },
+  { value: "THIS_YEAR", label: "This year" },
+] as const;
+
+export type ChartMonthPreset = (typeof CHART_MONTH_PRESETS)[number]["value"];
+
+export function buildChartMonthPreset(preset: ChartMonthPreset, referenceDate = new Date()): ChartMonthRange {
+  if (!CHART_MONTH_PRESETS.some((item) => item.value === preset) || Number.isNaN(referenceDate.getTime())) {
+    throw new Error("Choose a valid chart preset and reference date.");
+  }
+  const end = referenceDate.getFullYear() * 12 + referenceDate.getMonth();
+  const count = preset === "LAST_3" ? 3 : preset === "LAST_6" ? 6 : preset === "LAST_12" ? 12 : 1;
+  const start = preset === "THIS_YEAR" ? referenceDate.getFullYear() * 12 : end - count + 1;
+  const key = (index: number) => `${String(Math.floor(index / 12)).padStart(4, "0")}-${String(index % 12 + 1).padStart(2, "0")}`;
+  const range = { start: key(start), end: key(end) };
+  const error = chartMonthRangeError(range);
+  if (error) throw new Error(error);
+  return range;
+}
