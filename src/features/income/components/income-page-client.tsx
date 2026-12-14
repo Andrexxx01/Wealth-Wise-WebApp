@@ -31,8 +31,8 @@ function formatIncomeFrequency(frequency: string) {
 }
 
 export default function IncomePageClient() {
-  const chartRange = useChartMonthRange();
-  const [chartCategory, setChartCategory] = useState("ALL");
+  const chartRange = useChartMonthRange(INCOME_CATEGORY_OPTIONS);
+  const { category: chartCategory, changeCategory: setChartCategory } = chartRange;
   const chartCategoryLabel = INCOME_CATEGORY_OPTIONS.find((option) => option.value === chartCategory)?.label ?? "All categories";
   const [isAddIncomeOpen, setIsAddIncomeOpen] = useState(false);
 

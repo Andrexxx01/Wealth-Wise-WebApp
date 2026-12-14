@@ -28,7 +28,9 @@ export default function ChartMonthRangeControls({ range }: { range: ReturnType<t
           <input id={id + "-end"} type="month" value={range.draft.end} onChange={(e) => range.change({ ...range.draft, end: e.target.value })} className="mt-2 block max-w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900" />
         </label>
         <Button type="button" onClick={range.apply}>Apply</Button>
+        <Button type="button" variant="outline" onClick={range.reset}>Reset filters</Button>
       </div>
+      <p className="text-xs text-slate-500">Applied filters are remembered in this browser for your account and this page. Reset restores all categories and the last 6 months.</p>
       <p className="text-xs text-slate-500">Up to 120 months. Scroll the chart horizontally for longer ranges.</p>
       {range.error && <p role="alert" className="text-sm text-red-600">{range.error}</p>}
     </div>

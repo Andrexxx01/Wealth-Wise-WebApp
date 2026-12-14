@@ -177,8 +177,8 @@ function getDeleteInvestmentAssetErrorMessage(error: unknown) {
 }
 
 export default function InvestmentsPageClient() {
-  const chartRange = useChartMonthRange();
-  const [chartCategory, setChartCategory] = useState("ALL");
+  const chartRange = useChartMonthRange(INVESTMENT_CATEGORY_FILTER_OPTIONS);
+  const { category: chartCategory, changeCategory: setChartCategory } = chartRange;
   const chartCategoryOptions = INVESTMENT_CATEGORY_FILTER_OPTIONS.filter((option) => option.value !== "ALL");
   const chartCategoryLabel = chartCategoryOptions.find((option) => option.value === chartCategory)?.label ?? "All categories";
   const [isAddInvestmentOpen, setIsAddInvestmentOpen] = useState(false);

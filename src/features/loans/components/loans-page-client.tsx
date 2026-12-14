@@ -47,8 +47,8 @@ function formatLoanStatus(status: string) {
 }
 
 export default function LoansPageClient() {
-  const chartRange = useChartMonthRange();
-  const [chartCategory, setChartCategory] = useState("ALL");
+  const chartRange = useChartMonthRange(LOAN_CATEGORY_OPTIONS);
+  const { category: chartCategory, changeCategory: setChartCategory } = chartRange;
   const chartCategoryLabel = LOAN_CATEGORY_OPTIONS.find((option) => option.value === chartCategory)?.label ?? "All categories";
   const [isAddLoanOpen, setIsAddLoanOpen] = useState(false);
 

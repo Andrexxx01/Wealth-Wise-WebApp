@@ -41,8 +41,8 @@ function formatExpenseCategory(category: string) {
 }
 
 export default function ExpensesPageClient() {
-  const chartRange = useChartMonthRange();
-  const [chartCategory, setChartCategory] = useState("ALL");
+  const chartRange = useChartMonthRange(EXPENSE_CATEGORY_OPTIONS);
+  const { category: chartCategory, changeCategory: setChartCategory } = chartRange;
   const chartCategoryLabel = EXPENSE_CATEGORY_OPTIONS.find((option) => option.value === chartCategory)?.label ?? "All categories";
   const [isAddExpenseOpen, setIsAddExpenseOpen] = useState(false);
 
