@@ -140,7 +140,7 @@ export default function ExpensesPageClient() {
             <p className="mb-4 text-sm text-slate-500">Showing {chartCategoryLabel} in the applied month range. Other page summaries use all categories for the current month.</p>
             {hasExpenseChartData ? (
               <>
-                <BarChartMock key={chartCategory} data={monthlyExpenseChartData} previousData={previousExpenseChartData} currency={displayCurrency} label={`Expense — ${chartCategoryLabel}`} />
+                <BarChartMock historyTargets={[{ kind: "expenses", category: chartCategory }]} key={chartCategory} data={monthlyExpenseChartData} previousData={previousExpenseChartData} currency={displayCurrency} label={`Expense — ${chartCategoryLabel}`} />
                 {!monthlyExpenseChartData.some((month) => (month.amount ?? 0) !== 0) && <p role="status" className="mt-3 text-sm text-slate-500">No expense activity for this category in the applied month range.</p>}
               </>
             ) : (

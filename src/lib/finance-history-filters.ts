@@ -6,36 +6,22 @@ import {
   INVESTMENT_CATEGORY_OPTIONS,
   LOAN_CATEGORY_OPTIONS,
 } from "@/constants/finance-options";
+import { INVESTMENT_V2_CATEGORY_OPTIONS } from "@/constants/investment-v2-form-options";
 import { ALL_FILTER_VALUE } from "@/constants/history-filters";
 import type { ExpenseItem } from "@/types/expense";
 import type { IncomeItem } from "@/types/income";
 import type { LoanItem } from "@/types/loan";
 import type { InvestmentRecentTransactionV2Item } from "@/types/investment-v2";
 
-function isDateWithinRange(
-  dateValue: string,
-  dateFrom: string,
-  dateTo: string,
-) {
-  const itemTime = new Date(dateValue).getTime();
-
-  if (dateFrom) {
-    const fromTime = new Date(dateFrom).getTime();
-
-    if (itemTime < fromTime) {
-      return false;
-    }
+export function isDateWithinRange(dateValue: string, dateFrom: string, dateTo: string) {
+  // Date-only payments retain their calendar date; timestamps follow the chart's local calendar.
+  let key = dateValue;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
+    const date = new Date(dateValue);
+    if (Number.isNaN(date.getTime())) return false;
+    key = `${String(date.getFullYear()).padStart(4, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
   }
-
-  if (dateTo) {
-    const toTime = new Date(dateTo).getTime();
-
-    if (itemTime > toTime) {
-      return false;
-    }
-  }
-
-  return true;
+  return (!dateFrom || key >= dateFrom) && (!dateTo || key <= dateTo);
 }
 
 export const incomeInitialFilters = {
@@ -175,10 +161,11 @@ export const investmentTransactionV2CategoryFilterOptions = [
     label: "All Categories",
   },
 
-  ...INVESTMENT_CATEGORY_OPTIONS,
+  ...INVESTMENT_V2_CATEGORY_OPTIONS,
 ] as const;
 
 export const investmentTransactionV2TypeFilterOptions = [
+  { value: "CONTRIBUTIONS", label: "Contributions (Buy / Open)" },
   {
     value: ALL_FILTER_VALUE,
 
@@ -219,7 +206,8 @@ export function doesInvestmentTransactionV2PassFilters(
     filters.category === ALL_FILTER_VALUE || item.category === filters.category;
 
   const matchesType =
-    filters.type === ALL_FILTER_VALUE || item.type === filters.type;
+    filters.type === ALL_FILTER_VALUE || item.type === filters.type ||
+    (filters.type === "CONTRIBUTIONS" && (item.type === "BUY" || item.type === "OPEN"));
 
   const matchesDate = isDateWithinRange(
     item.transactedAt,

@@ -15,15 +15,16 @@ export default function useHistoryFilters<
   items: TItem[],
   initialFilters: TFilterValues,
   matcher: HistoryFilterMatcher<TItem, TFilterValues>,
+  startingFilters: TFilterValues = initialFilters,
 ) {
-  const [filters, setFilters] = useState<TFilterValues>(initialFilters);
+  const [filters, setFilters] = useState<TFilterValues>(startingFilters);
 
   const filteredItems = useMemo(() => {
     return items.filter((item) => matcher(item, filters));
   }, [items, filters, matcher]);
 
   const hasActiveFilter = Object.values(filters).some(
-    (value) => value !== ALL_FILTER_VALUE,
+    (value) => value !== ALL_FILTER_VALUE && value !== "",
   );
 
   function setFilter(filterKey: keyof TFilterValues, value: string) {

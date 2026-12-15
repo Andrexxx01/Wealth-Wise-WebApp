@@ -155,7 +155,7 @@ export default function LoansPageClient() {
             <p className="mb-4 text-sm text-slate-500">Recorded principal, interest, and fees grouped by actual payment month. Earlier balance reductions without payment records are not included.</p>
             {hasLoanChartData ? (
               <>
-                <BarChartMock key={chartCategory} data={loanPayoffChartData} previousData={previousPaymentFxReady ? previousLoanPaymentChartData : null} currency={displayCurrency} label={`Payments — ${chartCategoryLabel}`} />
+                <BarChartMock historyTargets={[{ kind: "loans", category: chartCategory }]} key={chartCategory} data={loanPayoffChartData} previousData={previousPaymentFxReady ? previousLoanPaymentChartData : null} currency={displayCurrency} label={`Payments — ${chartCategoryLabel}`} />
                 {!loanPayoffChartData.some((month) => (month.amount ?? 0) !== 0) && <p role="status" className="mt-3 text-sm text-slate-500">No payments for this category in the applied month range.</p>}
               </>
             ) : (

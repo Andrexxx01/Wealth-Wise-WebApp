@@ -1,5 +1,7 @@
 "use client";
 
+import type { ChartHistorySeed } from "@/lib/finance-chart-history";
+
 import DashboardListItem from "@/components/dashboard/dashboard-list-item";
 import HistoryFilterSelect from "@/components/dashboard/history-filter-select";
 import HistoryPageShell from "@/components/dashboard/history-page-shell";
@@ -35,7 +37,7 @@ import useHistoryClearAll from "@/hooks/use-history-clear-all";
 import HistorySummaryGrid from "@/components/dashboard/history-summary-grid";
 import { useConvertedFinanceItems } from "@/features/finance/hooks/use-converted-finance-items";
 
-export default function IncomeHistoryPageClient() {
+export default function IncomeHistoryPageClient({ initialChartFilters }: { initialChartFilters?: ChartHistorySeed }) {
   const {
     selectedRecord: selectedIncome,
     isEditDialogOpen: isEditIncomeOpen,
@@ -75,6 +77,7 @@ export default function IncomeHistoryPageClient() {
     searchMatchedIncomeItems,
     incomeInitialFilters,
     doesIncomePassFilters,
+    { ...incomeInitialFilters, ...initialChartFilters },
   );
 
   const {

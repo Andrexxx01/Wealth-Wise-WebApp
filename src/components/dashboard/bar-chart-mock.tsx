@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { chartHistoryHref, type ChartHistoryTarget } from "@/lib/finance-chart-history";
 import { useState } from "react";
 import ChartPeriodComparison from "@/components/dashboard/chart-period-comparison";
 import ChartRangeSummary from "@/components/dashboard/chart-range-summary";
@@ -12,7 +15,12 @@ import type { BarChartMockProps, GroupedBarChartMockProps } from "@/types/ui";
 type Series = { label: string; height: number; amount?: number };
 type Month = { month?: string; label: string; series: Series[] };
 
-function MonthlyBars({ months, currency, previousMonths }: { months: Month[]; currency: UserCurrency; previousMonths?: Month[] | null }) {
+function MonthlyBars({ months, currency, previousMonths, historyTargets = [] }: { months: Month[]; currency: UserCurrency; previousMonths?: Month[] | null; historyTargets?: ChartHistoryTarget[] }) {
+  const router = useRouter();
+  const linksFor = (month: Month) => historyTargets.flatMap((target) => {
+    const href = chartHistoryHref(month.month, target);
+    return href ? [{ href, label: target.kind === "loans" ? "View payments" : target.kind === "investments" ? "View Buy/Open transactions" : `View ${target.kind} records` }] : [];
+  });
   const [selectedLabel, setSelectedLabel] = useState<string | null>(null);
   const [exportMessage, setExportMessage] = useState("");
   const [exportError, setExportError] = useState("");
@@ -48,7 +56,7 @@ function MonthlyBars({ months, currency, previousMonths }: { months: Month[]; cu
   return (
     <div className="rounded-[28px] bg-slate-50 p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-500">Hover, tap, or focus a month to view its amounts.</p>
+        <p className="text-sm text-slate-500">{historyTargets.length === 1 ? "Hover or focus for amounts. Click a month to open matching history." : "Select a month for amounts and matching history links."}</p>
         <Button type="button" variant="outline" onClick={downloadCsv} disabled={!exportReady}>Export chart CSV</Button>
       </div>
       <p className="mb-4 text-sm text-slate-500">CSV includes all months in the displayed range, including zero values. Amounts use {currency}.</p>
@@ -60,11 +68,11 @@ function MonthlyBars({ months, currency, previousMonths }: { months: Month[]; cu
             <button
               key={month.label}
               type="button"
-              aria-label={describe(month)}
+              aria-label={describe(month) + (historyTargets.length === 1 ? ". Open matching history" : "")}
               aria-pressed={selected?.label === month.label}
               onMouseEnter={() => setSelectedLabel(month.label)}
               onFocus={() => setSelectedLabel(month.label)}
-              onClick={() => setSelectedLabel(month.label)}
+              onClick={() => { setSelectedLabel(month.label); const links = linksFor(month); if (links.length === 1) router.push(links[0].href); }}
               onKeyDown={(event) => { if (event.key === "Escape") setSelectedLabel(null); }}
               className="flex h-full min-w-0 flex-1 flex-col items-center gap-3 rounded-lg outline-offset-4 focus-visible:outline-2 focus-visible:outline-emerald-500"
             >
@@ -82,6 +90,7 @@ function MonthlyBars({ months, currency, previousMonths }: { months: Month[]; cu
         {selected ? <>
           <p className="font-semibold">{selected.label}</p>
           {selected.series.map((series) => <p key={series.label}>{series.label}: {series.amount === undefined ? "Unavailable" : `${formatCurrency(series.amount, currency)} ${currency}`}</p>)}
+          <div className="mt-2 flex flex-wrap gap-3">{linksFor(selected).map((link) => <Link key={link.href} href={link.href} prefetch={false} className="font-semibold text-emerald-700 underline underline-offset-4">{link.label}</Link>)}</div>
         </> : <p>Select a month to see its values.</p>}
       </div>
       <ChartRangeSummary months={months} currency={currency} />
@@ -93,15 +102,15 @@ function MonthlyBars({ months, currency, previousMonths }: { months: Month[]; cu
   );
 }
 
-export function BarChartMock({ data, previousData, currency = "USD", label = "Amount" }: BarChartMockProps) {
+export function BarChartMock({ data, previousData, historyTargets, currency = "USD", label = "Amount" }: BarChartMockProps) {
   const toMonths = (items: typeof data) => items.map((item) => ({ month: item.month, label: item.label, series: [{ label, height: item.value, amount: item.amount }] }));
-  return <MonthlyBars currency={currency} months={toMonths(data)} previousMonths={previousData == null ? previousData : toMonths(previousData)} />;
+  return <MonthlyBars historyTargets={historyTargets} currency={currency} months={toMonths(data)} previousMonths={previousData == null ? previousData : toMonths(previousData)} />;
 }
 
-export function GroupedBarChartMock({ data, previousData, currency = "USD", primaryLabel = "Income", secondaryLabel = "Expense" }: GroupedBarChartMockProps) {
+export function GroupedBarChartMock({ data, previousData, historyTargets, currency = "USD", primaryLabel = "Income", secondaryLabel = "Expense" }: GroupedBarChartMockProps) {
   const toMonths = (items: typeof data) => items.map((item) => ({ month: item.month, label: item.label, series: [
     { label: primaryLabel, height: item.primaryValue, amount: item.primaryAmount },
     { label: secondaryLabel, height: item.secondaryValue, amount: item.secondaryAmount },
   ] }));
-  return <MonthlyBars currency={currency} months={toMonths(data)} previousMonths={previousData == null ? previousData : toMonths(previousData)} />;
+  return <MonthlyBars historyTargets={historyTargets} currency={currency} months={toMonths(data)} previousMonths={previousData == null ? previousData : toMonths(previousData)} />;
 }

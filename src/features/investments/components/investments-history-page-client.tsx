@@ -1,5 +1,7 @@
 "use client";
 
+import type { ChartHistorySeed } from "@/lib/finance-chart-history";
+
 import { useState } from "react";
 
 import DashboardListItem from "@/components/dashboard/dashboard-list-item";
@@ -151,7 +153,7 @@ function getDeleteInvestmentTransactionErrorMessage(error: unknown) {
   return "Failed to delete investment transaction.";
 }
 
-export default function InvestmentsHistoryPageClient() {
+export default function InvestmentsHistoryPageClient({ initialChartFilters }: { initialChartFilters?: ChartHistorySeed }) {
   // =====================================================
   // EDIT DIALOG
   // =====================================================
@@ -242,6 +244,7 @@ export default function InvestmentsHistoryPageClient() {
     investmentTransactionV2InitialFilters,
 
     doesInvestmentTransactionV2PassFilters,
+    { ...investmentTransactionV2InitialFilters, ...initialChartFilters },
   );
 
   // =====================================================

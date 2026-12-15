@@ -1,5 +1,7 @@
 "use client";
 
+import type { ChartHistorySeed } from "@/lib/finance-chart-history";
+
 import DashboardListItem from "@/components/dashboard/dashboard-list-item";
 import HistoryFilterSelect from "@/components/dashboard/history-filter-select";
 import HistoryPageShell from "@/components/dashboard/history-page-shell";
@@ -32,7 +34,7 @@ import useHistoryClearAll from "@/hooks/use-history-clear-all";
 import HistorySummaryGrid from "@/components/dashboard/history-summary-grid";
 import { useConvertedFinanceItems } from "@/features/finance/hooks/use-converted-finance-items";
 
-export default function ExpensesHistoryPageClient() {
+export default function ExpensesHistoryPageClient({ initialChartFilters }: { initialChartFilters?: ChartHistorySeed }) {
   const {
     selectedRecord: selectedExpense,
     isEditDialogOpen: isEditExpenseOpen,
@@ -72,6 +74,7 @@ export default function ExpensesHistoryPageClient() {
     searchMatchedExpenseItems,
     expenseInitialFilters,
     doesExpensePassFilters,
+    { ...expenseInitialFilters, ...initialChartFilters },
   );
 
   const {

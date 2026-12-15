@@ -646,7 +646,7 @@ export default function InvestmentsPageClient() {
               </div>
             ) : canShowInvestmentChart ? (
               <>
-                <BarChartMock key={chartCategory} data={investmentContributionChartData} previousData={previousContributionFxReady ? previousContributionChartData : null} currency={portfolioDisplayCurrency} label={`Contributions — ${chartCategoryLabel}`} />
+                <BarChartMock historyTargets={[{ kind: "investments", category: chartCategory }]} key={chartCategory} data={investmentContributionChartData} previousData={previousContributionFxReady ? previousContributionChartData : null} currency={portfolioDisplayCurrency} label={`Contributions — ${chartCategoryLabel}`} />
                 {!investmentContributionChartData.some((month) => (month.amount ?? 0) !== 0) && <p role="status" className="mt-3 text-sm text-slate-500">No contributions for this category in the applied month range.</p>}
               </>
             ) : (

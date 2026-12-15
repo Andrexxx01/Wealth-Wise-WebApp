@@ -1,3 +1,4 @@
+import type { ChartHistoryTarget } from "@/lib/finance-chart-history";
 import type { UserCurrency } from "@/types/user-subscription";
 import type { ReactNode } from "react";
 
@@ -44,6 +45,7 @@ export type ChartCardProps = {
 export type BarChartMockProps = {
   data: BarChartItem[];
   previousData?: BarChartItem[] | null;
+  historyTargets?: ChartHistoryTarget[];
   currency?: UserCurrency;
   label?: string;
 };
@@ -51,6 +53,7 @@ export type BarChartMockProps = {
 export type GroupedBarChartMockProps = {
   data: GroupedBarChartItem[];
   previousData?: GroupedBarChartItem[] | null;
+  historyTargets?: ChartHistoryTarget[];
   currency?: UserCurrency;
   primaryLabel?: string;
   secondaryLabel?: string;

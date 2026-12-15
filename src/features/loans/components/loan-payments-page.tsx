@@ -1,4 +1,7 @@
 "use client";
+import type { ChartHistorySeed } from "@/lib/finance-chart-history";
+import { LOAN_CATEGORY_OPTIONS } from "@/constants/finance-options";
+import { isDateWithinRange } from "@/lib/finance-history-filters";
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -59,12 +62,20 @@ function PaymentForm({ payment, onClose }: { payment?: LoanPaymentItem; onClose:
     </form>
   );
 }
-export default function LoanPaymentsPage() {
+export default function LoanPaymentsPage({ initialChartFilters }: { initialChartFilters?: ChartHistorySeed }) {
   const { loanItems, loanPaymentItems, isLoanLoading, loanError, isLoanPaymentLoading, loanPaymentError, deleteLoanPayment } = useFinance();
   const [editor, setEditor] = useState<LoanPaymentItem | "new" | null>(null);
   const [filter, setFilter] = useState("ALL"), [page, setPage] = useState(1);
+  const [category, setCategory] = useState(initialChartFilters?.category ?? "ALL");
+  const [dateFrom, setDateFrom] = useState(initialChartFilters?.dateFrom ?? "");
+  const [dateTo, setDateTo] = useState(initialChartFilters?.dateTo ?? "");
+  const loanById = new Map(loanItems.map((loan) => [loan.id, loan]));
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
-  const rows = loanPaymentItems.filter((item) => filter === "ALL" || item.loanId === filter)
+  const rows = loanPaymentItems.filter((item) =>
+    (filter === "ALL" || item.loanId === filter) &&
+    (category === "ALL" || loanById.get(item.loanId)?.category === category) &&
+    isDateWithinRange(item.paidAt, dateFrom, dateTo),
+  )
     .toSorted((a, b) => b.paidAt.localeCompare(a.paidAt) || b.createdAt.localeCompare(a.createdAt));
   const pages = Math.max(1, Math.ceil(rows.length / 6)), currentPage = Math.min(page, pages);
   const unavailable = isLoanLoading || isLoanPaymentLoading || !!loanError || !!loanPaymentError;
@@ -83,6 +94,12 @@ export default function LoanPaymentsPage() {
       {error && <p role="alert" className="text-red-600">{error}</p>}
       {editor && !unavailable && <PaymentForm key={editor === "new" ? "new" : editor.id} payment={editor === "new" ? undefined : editor} onClose={() => setEditor(null)} />}
       <label className="block max-w-xl text-sm font-semibold text-slate-900">Filter loan<select value={filter} onChange={(e) => { setFilter(e.target.value); setPage(1); }} className={fieldClass}><option value="ALL">All loans</option>{loanItems.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <label className="text-sm font-semibold text-slate-900">Category<select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} className={fieldClass}><option value="ALL">All categories</option>{LOAN_CATEGORY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+        <label className="text-sm font-semibold text-slate-900">From payment date<input type="date" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(1); }} className={fieldClass} /></label>
+        <label className="text-sm font-semibold text-slate-900">To payment date<input type="date" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(1); }} className={fieldClass} /></label>
+      </div>
+      <Button type="button" variant="outline" onClick={() => { setFilter("ALL"); setCategory("ALL"); setDateFrom(""); setDateTo(""); setPage(1); }}>Clear filters</Button>
       {!unavailable && !rows.length && <p className="rounded-2xl bg-white p-6 text-slate-600">No recorded payments for this selection.</p>}
       <div className="grid gap-4 md:grid-cols-2">
         {rows.slice((currentPage - 1) * 6, currentPage * 6).map((item) => <article key={item.id} className="rounded-[28px] border border-slate-200 bg-white p-6">
