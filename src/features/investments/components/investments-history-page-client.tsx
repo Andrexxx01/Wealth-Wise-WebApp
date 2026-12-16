@@ -1,5 +1,7 @@
 "use client";
 
+import HistoryCsvExport from "@/components/dashboard/history-csv-export";
+
 import type { ChartHistorySeed } from "@/lib/finance-chart-history";
 
 import { useState } from "react";
@@ -444,6 +446,7 @@ export default function InvestmentsHistoryPageClient({ initialChartFilters }: { 
               onDateFromChange={(value) => setFilter("dateFrom", value)}
               onDateToChange={(value) => setFilter("dateTo", value)}
             />
+            <HistoryCsvExport kind="investments" rows={visibleInvestmentTransactions} disabled={isInvestmentTransactionsV2Loading || !!investmentTransactionsV2Error} />
           </HistoryControls>
         }
       >

@@ -1,0 +1,43 @@
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { buildHistoryCsv, historyCsvFilename, type HistoryCsvKind } from "@/lib/finance-history-csv";
+
+export default function HistoryCsvExport({ kind, rows, disabled = false }: {
+  kind: HistoryCsvKind;
+  rows: readonly object[];
+  disabled?: boolean;
+}) {
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  function download() {
+    if (disabled || rows.length === 0) return;
+    setMessage(""); setError("");
+    try {
+      const blob = new Blob([buildHistoryCsv(kind, rows)], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      try {
+        link.href = url;
+        link.download = historyCsvFilename(kind);
+        document.body.appendChild(link);
+        link.click();
+      } finally {
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+      }
+      setMessage(`Download requested for ${rows.length} matching records. Check your browser downloads.`);
+    } catch {
+      setError("Unable to export these records. Please try again.");
+    }
+  }
+  return (
+    <div className="space-y-2 rounded-2xl border border-slate-200 bg-white p-4">
+      <Button type="button" variant="outline" disabled={disabled || rows.length === 0} onClick={download}>Export filtered CSV ({rows.length})</Button>
+      <p className="text-sm text-slate-500">Exports all matching records in the selected order, across all pages. Amounts and currencies are the original recorded values.</p>
+      {message && <p role="status" className="text-sm text-emerald-600">{message}</p>}
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+    </div>
+  );
+}

@@ -1,5 +1,7 @@
 "use client";
 
+import HistoryCsvExport from "@/components/dashboard/history-csv-export";
+
 import DashboardListItem from "@/components/dashboard/dashboard-list-item";
 import HistoryFilterSelect from "@/components/dashboard/history-filter-select";
 import HistoryPageShell from "@/components/dashboard/history-page-shell";
@@ -40,7 +42,7 @@ export default function LoansHistoryPageClient() {
     handleEditDialogOpenChange: handleEditDialogChange,
   } = useEditRecordDialog<LoanItem>();
 
-  const { loanItems, updateLoan, deleteLoan } = useFinance();
+  const { loanItems, updateLoan, deleteLoan, isLoanLoading, loanError } = useFinance();
 
   const {
     loanItems: convertedLoanItems,
@@ -170,6 +172,7 @@ export default function LoansHistoryPageClient() {
               onDateFromChange={(value) => setFilter("dateFrom", value)}
               onDateToChange={(value) => setFilter("dateTo", value)}
             />
+            <HistoryCsvExport kind="loans" rows={visibleLoanItems} disabled={isLoanLoading || !!loanError} />
           </HistoryControls>
         }
       >

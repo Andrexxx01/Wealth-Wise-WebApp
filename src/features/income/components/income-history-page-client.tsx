@@ -1,5 +1,7 @@
 "use client";
 
+import HistoryCsvExport from "@/components/dashboard/history-csv-export";
+
 import type { ChartHistorySeed } from "@/lib/finance-chart-history";
 
 import DashboardListItem from "@/components/dashboard/dashboard-list-item";
@@ -45,7 +47,7 @@ export default function IncomeHistoryPageClient({ initialChartFilters }: { initi
     handleEditDialogOpenChange: handleEditDialogChange,
   } = useEditRecordDialog<IncomeItem>();
 
-  const { incomeItems, updateIncome, deleteIncome } = useFinance();
+  const { incomeItems, updateIncome, deleteIncome, isIncomeLoading, incomeError } = useFinance();
 
   const {
     incomeItems: convertedIncomeItems,
@@ -174,6 +176,7 @@ export default function IncomeHistoryPageClient({ initialChartFilters }: { initi
               onDateFromChange={(value) => setFilter("dateFrom", value)}
               onDateToChange={(value) => setFilter("dateTo", value)}
             />
+            <HistoryCsvExport kind="income" rows={visibleIncomeItems} disabled={isIncomeLoading || !!incomeError} />
           </HistoryControls>
         }
       >

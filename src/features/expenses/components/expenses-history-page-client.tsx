@@ -1,5 +1,7 @@
 "use client";
 
+import HistoryCsvExport from "@/components/dashboard/history-csv-export";
+
 import type { ChartHistorySeed } from "@/lib/finance-chart-history";
 
 import DashboardListItem from "@/components/dashboard/dashboard-list-item";
@@ -42,7 +44,7 @@ export default function ExpensesHistoryPageClient({ initialChartFilters }: { ini
     handleEditDialogOpenChange: handleEditDialogChange,
   } = useEditRecordDialog<ExpenseItem>();
 
-  const { expenseItems, updateExpense, deleteExpense } = useFinance();
+  const { expenseItems, updateExpense, deleteExpense, isExpenseLoading, expenseError } = useFinance();
 
   const {
     expenseItems: convertedExpenseItems,
@@ -171,6 +173,7 @@ export default function ExpensesHistoryPageClient({ initialChartFilters }: { ini
               onDateFromChange={(value) => setFilter("dateFrom", value)}
               onDateToChange={(value) => setFilter("dateTo", value)}
             />
+            <HistoryCsvExport kind="expenses" rows={visibleExpenseItems} disabled={isExpenseLoading || !!expenseError} />
           </HistoryControls>
         }
       >

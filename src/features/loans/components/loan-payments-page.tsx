@@ -1,4 +1,5 @@
 "use client";
+import HistoryCsvExport from "@/components/dashboard/history-csv-export";
 import type { ChartHistorySeed } from "@/lib/finance-chart-history";
 import { LOAN_CATEGORY_OPTIONS } from "@/constants/finance-options";
 import { isDateWithinRange } from "@/lib/finance-history-filters";
@@ -100,6 +101,9 @@ export default function LoanPaymentsPage({ initialChartFilters }: { initialChart
         <label className="text-sm font-semibold text-slate-900">To payment date<input type="date" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(1); }} className={fieldClass} /></label>
       </div>
       <Button type="button" variant="outline" onClick={() => { setFilter("ALL"); setCategory("ALL"); setDateFrom(""); setDateTo(""); setPage(1); }}>Clear filters</Button>
+      <HistoryCsvExport kind="loan-payments" disabled={unavailable || busy} rows={rows.map((payment) => ({
+        ...payment, loanTitle: loanById.get(payment.loanId)?.title ?? "Loan", category: loanById.get(payment.loanId)?.category ?? "",
+      }))} />
       {!unavailable && !rows.length && <p className="rounded-2xl bg-white p-6 text-slate-600">No recorded payments for this selection.</p>}
       <div className="grid gap-4 md:grid-cols-2">
         {rows.slice((currentPage - 1) * 6, currentPage * 6).map((item) => <article key={item.id} className="rounded-[28px] border border-slate-200 bg-white p-6">

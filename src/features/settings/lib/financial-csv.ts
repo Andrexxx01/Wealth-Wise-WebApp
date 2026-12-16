@@ -22,7 +22,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function csvCell(value: unknown, numeric = false): string {
+export function csvCell(value: unknown, numeric = false): string {
   if (value === null || value === undefined) return '""';
   if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean") {
     throw new Error("Unexpected export value. Please try again.");
