@@ -176,7 +176,7 @@ export default function IncomeHistoryPageClient({ initialChartFilters }: { initi
               onDateFromChange={(value) => setFilter("dateFrom", value)}
               onDateToChange={(value) => setFilter("dateTo", value)}
             />
-            <HistoryCsvExport kind="income" rows={visibleIncomeItems} disabled={isIncomeLoading || !!incomeError} />
+            <HistoryCsvExport reportFilters={{ ...filters, search: searchQuery, sort: sortValue }} kind="income" rows={visibleIncomeItems} disabled={isIncomeLoading || !!incomeError} />
           </HistoryControls>
         }
       >

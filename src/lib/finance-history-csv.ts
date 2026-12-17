@@ -12,6 +12,11 @@ const columns: Record<HistoryCsvKind, Column[]> = {
   "loan-payments": [text("paidAt", "Payment date"), text("loanTitle", "Loan"), text("category", "Category"), number("principalAmount", "Principal paid"), number("interestAmount", "Interest paid"), number("feeAmount", "Fees"), text("currency", "Currency"), text("notes", "Notes"), text("id", "Record ID"), text("loanId", "Loan ID")],
 };
 
+export function historyColumns(kind: HistoryCsvKind): readonly Column[] {
+  if (!columns[kind]) throw new Error("Invalid history category.");
+  return columns[kind];
+}
+
 export function buildHistoryCsv(kind: HistoryCsvKind, rows: readonly object[]): string {
   const definition = columns[kind];
   if (!definition) throw new Error("Invalid history category.");

@@ -173,7 +173,7 @@ export default function ExpensesHistoryPageClient({ initialChartFilters }: { ini
               onDateFromChange={(value) => setFilter("dateFrom", value)}
               onDateToChange={(value) => setFilter("dateTo", value)}
             />
-            <HistoryCsvExport kind="expenses" rows={visibleExpenseItems} disabled={isExpenseLoading || !!expenseError} />
+            <HistoryCsvExport reportFilters={{ ...filters, search: searchQuery, sort: sortValue }} kind="expenses" rows={visibleExpenseItems} disabled={isExpenseLoading || !!expenseError} />
           </HistoryControls>
         }
       >

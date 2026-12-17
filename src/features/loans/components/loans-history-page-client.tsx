@@ -172,7 +172,7 @@ export default function LoansHistoryPageClient() {
               onDateFromChange={(value) => setFilter("dateFrom", value)}
               onDateToChange={(value) => setFilter("dateTo", value)}
             />
-            <HistoryCsvExport kind="loans" rows={visibleLoanItems} disabled={isLoanLoading || !!loanError} />
+            <HistoryCsvExport reportFilters={{ ...filters, search: searchQuery, sort: sortValue }} kind="loans" rows={visibleLoanItems} disabled={isLoanLoading || !!loanError} />
           </HistoryControls>
         }
       >

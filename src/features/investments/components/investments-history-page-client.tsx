@@ -446,7 +446,7 @@ export default function InvestmentsHistoryPageClient({ initialChartFilters }: { 
               onDateFromChange={(value) => setFilter("dateFrom", value)}
               onDateToChange={(value) => setFilter("dateTo", value)}
             />
-            <HistoryCsvExport kind="investments" rows={visibleInvestmentTransactions} disabled={isInvestmentTransactionsV2Loading || !!investmentTransactionsV2Error} />
+            <HistoryCsvExport reportFilters={{ ...filters, search: searchQuery, sort: sortValue }} kind="investments" rows={visibleInvestmentTransactions} disabled={isInvestmentTransactionsV2Loading || !!investmentTransactionsV2Error} />
           </HistoryControls>
         }
       >

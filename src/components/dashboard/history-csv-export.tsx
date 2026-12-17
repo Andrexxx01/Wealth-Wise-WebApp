@@ -1,13 +1,15 @@
 "use client";
 
+import { buildHistoryPrintReport } from "@/lib/finance-history-report";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { buildHistoryCsv, historyCsvFilename, type HistoryCsvKind } from "@/lib/finance-history-csv";
 
-export default function HistoryCsvExport({ kind, rows, disabled = false }: {
+export default function HistoryCsvExport({ kind, rows, disabled = false, reportFilters = {} }: {
   kind: HistoryCsvKind;
   rows: readonly object[];
   disabled?: boolean;
+  reportFilters?: Record<string, string>;
 }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -32,9 +34,30 @@ export default function HistoryCsvExport({ kind, rows, disabled = false }: {
       setError("Unable to export these records. Please try again.");
     }
   }
+  function printReport() {
+    if (disabled || rows.length === 0) return;
+    setMessage(""); setError("");
+    const reportWindow = window.open("", "_blank");
+    if (!reportWindow) { setError("Allow pop-ups for WealthWise, then try again."); return; }
+    try {
+      reportWindow.opener = null;
+      const html = buildHistoryPrintReport(kind, rows, reportFilters);
+      reportWindow.document.open();
+      reportWindow.document.write(html);
+      reportWindow.document.close();
+      reportWindow.document.getElementById("print-report")?.addEventListener("click", () => {
+        reportWindow.focus(); reportWindow.print();
+      });
+      setMessage("Report opened in a new tab. Click Print / Save PDF, then choose Save as PDF.");
+    } catch {
+      reportWindow.close();
+      setError("Unable to prepare these records for printing. Please try again.");
+    }
+  }
   return (
     <div className="space-y-2 rounded-2xl border border-slate-200 bg-white p-4">
       <Button type="button" variant="outline" disabled={disabled || rows.length === 0} onClick={download}>Export filtered CSV ({rows.length})</Button>
+      <Button type="button" variant="outline" disabled={disabled || rows.length === 0} onClick={printReport}>Print / Save PDF ({rows.length})</Button>
       <p className="text-sm text-slate-500">Exports all matching records in the selected order, across all pages. Amounts and currencies are the original recorded values.</p>
       {message && <p role="status" className="text-sm text-emerald-600">{message}</p>}
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}

@@ -101,7 +101,7 @@ export default function LoanPaymentsPage({ initialChartFilters }: { initialChart
         <label className="text-sm font-semibold text-slate-900">To payment date<input type="date" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(1); }} className={fieldClass} /></label>
       </div>
       <Button type="button" variant="outline" onClick={() => { setFilter("ALL"); setCategory("ALL"); setDateFrom(""); setDateTo(""); setPage(1); }}>Clear filters</Button>
-      <HistoryCsvExport kind="loan-payments" disabled={unavailable || busy} rows={rows.map((payment) => ({
+      <HistoryCsvExport reportFilters={{ category, dateFrom, dateTo, loan: filter === "ALL" ? "ALL" : loanById.get(filter)?.title ?? "Selected loan", sort: "NEWEST" }} kind="loan-payments" disabled={unavailable || busy} rows={rows.map((payment) => ({
         ...payment, loanTitle: loanById.get(payment.loanId)?.title ?? "Loan", category: loanById.get(payment.loanId)?.category ?? "",
       }))} />
       {!unavailable && !rows.length && <p className="rounded-2xl bg-white p-6 text-slate-600">No recorded payments for this selection.</p>}
