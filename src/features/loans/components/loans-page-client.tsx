@@ -1,5 +1,7 @@
 "use client";
 
+import { withSummaryReadiness } from "@/lib/finance-readiness";
+
 import ChartCategoryFilter from "@/components/dashboard/chart-category-filter";
 import { convertCurrencyWithUsdRates } from "@/lib/currency-conversion";
 import ChartMonthRangeControls from "@/components/dashboard/chart-month-range-controls";
@@ -60,6 +62,7 @@ export default function LoansPageClient() {
     totalPaidOff,
     debtToIncomeRatio,
     displayCurrency,
+    isLoanSummaryReady, isDebtRatioReady,
   } = useFinanceSummary();
 
   const {
@@ -79,13 +82,13 @@ export default function LoansPageClient() {
   const chartError = loanPaymentError ?? loanError ?? (!chartFxReady ? exchangeRateError : null);
   const hasLoanChartData = !isLoanLoading && !isLoanPaymentLoading && !chartError && chartFxReady;
 
-  const loanSummaryCards = buildLoanSummaryCards({
+  const loanSummaryCards = withSummaryReadiness(buildLoanSummaryCards({
     totalLoanBalance,
     monthlyLoanPayment,
     totalPaidOff,
     debtToIncomeRatio,
     currency: displayCurrency,
-  });
+  }), [isLoanSummaryReady, isLoanSummaryReady, isLoanSummaryReady, isDebtRatioReady]);
 
   const loanPayoffChartData = buildMonthlyLoanPaymentChartData({
     payments: chartPayments,

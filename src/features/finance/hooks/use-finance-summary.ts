@@ -71,6 +71,7 @@ export function useFinanceSummary() {
     usdToIdrRate,
 
     isCurrencyConversionReady,
+    isIncomeConversionReady, isExpenseConversionReady, isLoanConversionReady,
     isExchangeRateLoading,
     exchangeRateError,
   } = useConvertedFinanceItems();
@@ -106,6 +107,12 @@ export function useFinanceSummary() {
      * INCOME
      * =========================================================
      */
+
+    const isIncomeSummaryReady = !isIncomeLoading && !incomeError && isIncomeConversionReady;
+    const isExpenseSummaryReady = !isExpenseLoading && !expenseError && isExpenseConversionReady;
+    const isLoanSummaryReady = !isLoanLoading && !loanError && isLoanConversionReady;
+    const isCashFlowSummaryReady = isIncomeSummaryReady && isExpenseSummaryReady;
+    const isDebtRatioReady = isIncomeSummaryReady && isLoanSummaryReady;
 
     const monthlyIncomeItems = filterItemsByReferenceMonth(
       incomeItems,
@@ -561,6 +568,7 @@ export function useFinanceSummary() {
     });
 
     return {
+      isIncomeSummaryReady, isExpenseSummaryReady, isLoanSummaryReady, isCashFlowSummaryReady, isDebtRatioReady,
       /*
        * Income
        */
@@ -669,6 +677,7 @@ export function useFinanceSummary() {
     usdToIdrRate,
 
     isCurrencyConversionReady,
+    isIncomeConversionReady, isExpenseConversionReady, isLoanConversionReady,
     isExchangeRateLoading,
     exchangeRateError,
 

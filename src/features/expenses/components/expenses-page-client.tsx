@@ -1,5 +1,7 @@
 "use client";
 
+import { withSummaryReadiness } from "@/lib/finance-readiness";
+
 import ChartCategoryFilter from "@/components/dashboard/chart-category-filter";
 import ChartMonthRangeControls from "@/components/dashboard/chart-month-range-controls";
 import useChartMonthRange from "@/hooks/use-chart-month-range";
@@ -52,7 +54,7 @@ export default function ExpensesPageClient() {
     expenseItems: convertedExpenseItems,
     exchangeRateError,
     displayCurrency,
-    isCurrencyConversionReady,
+    isExpenseConversionReady: isCurrencyConversionReady,
   } = useConvertedFinanceItems();
 
   const {
@@ -60,6 +62,7 @@ export default function ExpensesPageClient() {
     essentialSpending,
     lifestyleSpending,
     monthlyExpenseItems,
+    isExpenseSummaryReady,
   } = useFinanceSummary();
 
   const chartError = expenseError ?? (!isCurrencyConversionReady ? exchangeRateError : null);
@@ -70,13 +73,13 @@ export default function ExpensesPageClient() {
     getElapsedDaysInReferenceMonth(),
   );
 
-  const expenseSummaryCards = buildExpenseSummaryCards({
+  const expenseSummaryCards = withSummaryReadiness(buildExpenseSummaryCards({
     totalExpenses,
     essentialSpending,
     lifestyleSpending,
     averageDailySpend,
     currency: displayCurrency,
-  });
+  }), [isExpenseSummaryReady, isExpenseSummaryReady, isExpenseSummaryReady, isExpenseSummaryReady]);
 
   const monthlyExpenseChartData = buildMonthlyExpenseChartData({
     expenseItems: convertedExpenseItems.filter((item) => chartCategory === "ALL" || item.category === chartCategory),

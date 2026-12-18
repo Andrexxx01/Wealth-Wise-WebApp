@@ -1,3 +1,4 @@
+import { parseFinanceDate } from "@/lib/finance-date";
 import type { UserCurrency } from "@/types/user-subscription";
 
 type CurrencyConfig = {
@@ -48,13 +49,14 @@ export function formatCompactCurrency(
 }
 
 export function formatDate(value: string | Date | null | undefined) {
-  if (!value) return "No date";
+  const date = parseFinanceDate(value);
+  if (!date) return "No date";
 
   return new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "2-digit",
     year: "numeric",
-  }).format(new Date(value));
+  }).format(date);
 }
 
 export function formatPercentage(value: number, fractionDigits = 1) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { buildHistoryPrintReport } from "@/lib/finance-history-report";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { buildHistoryCsv, historyCsvFilename, type HistoryCsvKind } from "@/lib/finance-history-csv";
 
@@ -13,6 +13,8 @@ export default function HistoryCsvExport({ kind, rows, disabled = false, reportF
 }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [includeDetails, setIncludeDetails] = useState(true);
+  const reportContentId = useId();
   function download() {
     if (disabled || rows.length === 0) return;
     setMessage(""); setError("");
@@ -41,7 +43,7 @@ export default function HistoryCsvExport({ kind, rows, disabled = false, reportF
     if (!reportWindow) { setError("Allow pop-ups for WealthWise, then try again."); return; }
     try {
       reportWindow.opener = null;
-      const html = buildHistoryPrintReport(kind, rows, reportFilters);
+      const html = buildHistoryPrintReport(kind, rows, reportFilters, new Date(), { includeDetails });
       reportWindow.document.open();
       reportWindow.document.write(html);
       reportWindow.document.close();
@@ -57,7 +59,19 @@ export default function HistoryCsvExport({ kind, rows, disabled = false, reportF
   return (
     <div className="space-y-2 rounded-2xl border border-slate-200 bg-white p-4">
       <Button type="button" variant="outline" disabled={disabled || rows.length === 0} onClick={download}>Export filtered CSV ({rows.length})</Button>
-      <Button type="button" variant="outline" disabled={disabled || rows.length === 0} onClick={printReport}>Print / Save PDF ({rows.length})</Button>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="space-y-1">
+          <label htmlFor={reportContentId} className="block text-sm font-medium text-slate-700">PDF report content</label>
+          <select id={reportContentId} value={includeDetails ? "full" : "summary"} disabled={disabled || rows.length === 0}
+            onChange={(event) => { setIncludeDetails(event.target.value !== "summary"); setMessage(""); setError(""); }}
+            className="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900">
+            <option value="full">Summary and transaction details</option>
+            <option value="summary">Summary only</option>
+          </select>
+        </div>
+        <Button type="button" variant="outline" disabled={disabled || rows.length === 0} onClick={printReport}>Print / Save PDF ({rows.length})</Button>
+      </div>
+      <p className="text-sm text-slate-500">Summary only includes totals and available category/monthly breakdowns. CSV always includes transaction details.</p>
       <p className="text-sm text-slate-500">Exports all matching records in the selected order, across all pages. Amounts and currencies are the original recorded values.</p>
       {message && <p role="status" className="text-sm text-emerald-600">{message}</p>}
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}

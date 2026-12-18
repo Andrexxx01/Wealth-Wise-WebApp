@@ -1,3 +1,5 @@
+import { parseFinanceDate } from "@/lib/finance-date";
+
 export type FinanceMonthBucket = {
   key: string;
   label: string;
@@ -5,25 +7,10 @@ export type FinanceMonthBucket = {
 
 export const DEFAULT_RECENT_MONTH_COUNT = 6;
 
-function parseDateValue(dateValue: string | Date | null | undefined) {
-  if (!dateValue) {
-    return null;
-  }
-
-  const date =
-    dateValue instanceof Date ? new Date(dateValue) : new Date(dateValue);
-
-  if (Number.isNaN(date.getTime())) {
-    return null;
-  }
-
-  return date;
-}
-
 export function getFinanceMonthKey(
   dateValue: string | Date | null | undefined,
 ) {
-  const date = parseDateValue(dateValue);
+  const date = parseFinanceDate(dateValue);
 
   if (!date) {
     return null;
@@ -39,7 +26,7 @@ export function isDateInReferenceMonth(
   dateValue: string | Date | null | undefined,
   referenceDate = new Date(),
 ) {
-  const date = parseDateValue(dateValue);
+  const date = parseFinanceDate(dateValue);
 
   if (!date) {
     return false;

@@ -1,3 +1,4 @@
+import { parseFinanceDate } from "@/lib/finance-date";
 import {
   EXPENSE_CATEGORY_OPTIONS,
   EXPENSE_TYPE_OPTIONS,
@@ -14,13 +15,9 @@ import type { LoanItem } from "@/types/loan";
 import type { InvestmentRecentTransactionV2Item } from "@/types/investment-v2";
 
 export function isDateWithinRange(dateValue: string, dateFrom: string, dateTo: string) {
-  // Date-only payments retain their calendar date; timestamps follow the chart's local calendar.
-  let key = dateValue;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
-    const date = new Date(dateValue);
-    if (Number.isNaN(date.getTime())) return false;
-    key = `${String(date.getFullYear()).padStart(4, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-  }
+  const date = parseFinanceDate(dateValue);
+  if (!date) return false;
+  const key = `${String(date.getFullYear()).padStart(4, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
   return (!dateFrom || key >= dateFrom) && (!dateTo || key <= dateTo);
 }
 

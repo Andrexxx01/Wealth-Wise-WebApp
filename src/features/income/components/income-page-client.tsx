@@ -1,5 +1,7 @@
 "use client";
 
+import { withSummaryReadiness } from "@/lib/finance-readiness";
+
 import ChartCategoryFilter from "@/components/dashboard/chart-category-filter";
 import ChartMonthRangeControls from "@/components/dashboard/chart-month-range-controls";
 import useChartMonthRange from "@/hooks/use-chart-month-range";
@@ -45,25 +47,26 @@ export default function IncomePageClient() {
     projectedAnnualIncome,
     monthlyIncomeItems,
     displayCurrency,
+    isIncomeSummaryReady,
   } = useFinanceSummary();
 
   const {
     incomeItems: convertedIncomeItems,
     exchangeRateError,
-    isCurrencyConversionReady,
+    isIncomeConversionReady: isCurrencyConversionReady,
   } = useConvertedFinanceItems();
 
   const hasCurrentMonthIncome = monthlyIncomeItems.length > 0;
   const chartError = incomeError ?? (!isCurrencyConversionReady ? exchangeRateError : null);
   const hasIncomeChartData = isCurrencyConversionReady && !isIncomeLoading && !chartError;
 
-  const incomeSummaryCards = buildIncomeSummaryCards({
+  const incomeSummaryCards = withSummaryReadiness(buildIncomeSummaryCards({
     totalIncome,
     recurringIncome,
     extraIncome,
     projectedAnnualIncome,
     currency: displayCurrency,
-  });
+  }), [isIncomeSummaryReady, isIncomeSummaryReady, isIncomeSummaryReady, isIncomeSummaryReady]);
 
   const monthlyIncomeChartData = buildMonthlyIncomeChartData({
     incomeItems: convertedIncomeItems.filter((item) => chartCategory === "ALL" || item.category === chartCategory),

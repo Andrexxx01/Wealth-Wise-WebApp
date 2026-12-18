@@ -1,5 +1,7 @@
 "use client";
 
+import { withSummaryReadiness } from "@/lib/finance-readiness";
+
 import Link from "next/link";
 import MonthlyCashFlowChart from "@/components/dashboard/monthly-cash-flow-chart";
 import DashboardCardHeader from "@/components/dashboard/dashboard-card-header";
@@ -48,6 +50,7 @@ export default function DashboardPageClient() {
     recentActivity,
     financialHealthScore,
     displayCurrency,
+    isIncomeSummaryReady, isExpenseSummaryReady, isLoanSummaryReady, isCashFlowSummaryReady, isPortfolioValuationReady, isTotalInvestedReady,
   } = useFinanceSummary();
 
   const { currentUser } = useCurrentUser();
@@ -62,22 +65,22 @@ export default function DashboardPageClient() {
     hasInvestmentData ||
     loanItems.length > 0;
 
-  const summaryCards = buildDashboardSummaryCards({
+  const summaryCards = withSummaryReadiness(buildDashboardSummaryCards({
     netWorth,
     isNetWorthReady,
     totalIncome,
     totalExpenses,
     portfolioValue,
     currency: displayCurrency,
-  });
+  }), [isNetWorthReady, isIncomeSummaryReady, isExpenseSummaryReady, isPortfolioValuationReady]);
 
-  const quickSnapshotItems = buildQuickSnapshotItems({
+  const quickSnapshotItems = withSummaryReadiness(buildQuickSnapshotItems({
     totalInvested,
     netGain,
     recurringIncome,
     essentialSpending,
     currency: displayCurrency,
-  });
+  }), [isTotalInvestedReady && isPortfolioValuationReady, isIncomeSummaryReady, isExpenseSummaryReady]);
 
   return (
     <div className="space-y-8">
@@ -128,23 +131,23 @@ export default function DashboardPageClient() {
                   <DashboardListItem
                     title="Monthly Surplus"
                     subtitle="Income minus expenses"
-                    value={formatCurrency(monthlySurplus, displayCurrency)}
-                    tone={monthlySurplus >= 0 ? "positive" : "danger"}
+                    value={isCashFlowSummaryReady ? formatCurrency(monthlySurplus, displayCurrency) : "—"}
+                    tone={!isCashFlowSummaryReady ? "default" : monthlySurplus >= 0 ? "positive" : "danger"}
                     className="border-none bg-slate-50 p-4"
                   />
 
                   <DashboardListItem
                     title="Savings Rate"
                     subtitle={
-                      totalIncome > 0
+                      isCashFlowSummaryReady && totalIncome > 0
                         ? "Current monthly ratio"
                         : "Requires monthly income"
                     }
                     value={
-                      totalIncome > 0 ? formatPercentage(savingsRate) : "—"
+                      isCashFlowSummaryReady && totalIncome > 0 ? formatPercentage(savingsRate) : "—"
                     }
                     tone={
-                      totalIncome <= 0
+                      !isCashFlowSummaryReady || totalIncome <= 0
                         ? "default"
                         : savingsRate >= 0
                           ? "positive"
@@ -156,7 +159,7 @@ export default function DashboardPageClient() {
                   <DashboardListItem
                     title="Debt Balance"
                     subtitle="Outstanding liabilities"
-                    value={formatCurrency(totalLoanBalance, displayCurrency)}
+                    value={isLoanSummaryReady ? formatCurrency(totalLoanBalance, displayCurrency) : "—"}
                     className="border-none bg-slate-50 p-4"
                   />
                 </div>

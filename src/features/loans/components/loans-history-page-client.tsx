@@ -47,7 +47,7 @@ export default function LoansHistoryPageClient() {
   const {
     loanItems: convertedLoanItems,
     displayCurrency,
-    isCurrencyConversionReady,
+    isLoanConversionReady: isCurrencyConversionReady,
   } = useConvertedFinanceItems();
 
   const sortedLoanItems = sortLoanHistoryItems(loanItems);
@@ -180,7 +180,7 @@ export default function LoansHistoryPageClient() {
           items={[
             {
               label: "Remaining Balance",
-              value: isCurrencyConversionReady
+              value: isCurrencyConversionReady && !isLoanLoading && !loanError
                 ? formatCurrency(totalRemainingBalance, displayCurrency)
                 : "—",
               description: "Outstanding balance from visible records.",
@@ -192,7 +192,7 @@ export default function LoansHistoryPageClient() {
             },
             {
               label: "Average Balance",
-              value: isCurrencyConversionReady
+              value: isCurrencyConversionReady && !isLoanLoading && !loanError
                 ? formatCurrency(averageRemainingBalance, displayCurrency)
                 : "—",
               description: "Average remaining balance.",

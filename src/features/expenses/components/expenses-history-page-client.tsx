@@ -49,7 +49,7 @@ export default function ExpensesHistoryPageClient({ initialChartFilters }: { ini
   const {
     expenseItems: convertedExpenseItems,
     displayCurrency,
-    isCurrencyConversionReady,
+    isExpenseConversionReady: isCurrencyConversionReady,
   } = useConvertedFinanceItems();
 
   const convertedExpenseById = new Map(
@@ -181,7 +181,7 @@ export default function ExpensesHistoryPageClient({ initialChartFilters }: { ini
           items={[
             {
               label: "Total Expenses",
-              value: isCurrencyConversionReady
+              value: isCurrencyConversionReady && !isExpenseLoading && !expenseError
                 ? formatCurrency(totalVisibleExpenses, displayCurrency)
                 : "—",
               description: "Total amount from visible records.",
@@ -193,7 +193,7 @@ export default function ExpensesHistoryPageClient({ initialChartFilters }: { ini
             },
             {
               label: "Average Expense",
-              value: isCurrencyConversionReady
+              value: isCurrencyConversionReady && !isExpenseLoading && !expenseError
                 ? formatCurrency(averageVisibleExpense, displayCurrency)
                 : "—",
               description: "Average amount per visible record.",

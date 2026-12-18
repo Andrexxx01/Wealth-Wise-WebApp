@@ -30,28 +30,24 @@ export function useConvertedFinanceItems() {
     );
   }, [incomeItems, expenseItems, loanItems, displayCurrency]);
 
-  const isCurrencyConversionReady = !needsExchangeRate || usdToIdrRate !== null;
+  const hasValidRate = usdToIdrRate !== null && Number.isFinite(usdToIdrRate) && usdToIdrRate > 0;
+  const isIncomeConversionReady = !incomeItems.some((item) => item.currency !== displayCurrency) || hasValidRate;
+  const isExpenseConversionReady = !expenseItems.some((item) => item.currency !== displayCurrency) || hasValidRate;
+  const isLoanConversionReady = !loanItems.some((item) => item.currency !== displayCurrency) || hasValidRate;
+  const isCurrencyConversionReady = isIncomeConversionReady && isExpenseConversionReady && isLoanConversionReady;
 
   // =====================================================
   // CONVERT FINANCE ITEMS
   // =====================================================
 
   const convertedFinanceItems = useMemo(() => {
-    if (!isCurrencyConversionReady) {
-      return {
-        incomeItems: [],
-        expenseItems: [],
-        loanItems: [],
-      };
-    }
-
-    const rate = usdToIdrRate ?? 1;
+    const rate = hasValidRate ? usdToIdrRate! : 1;
 
     // =================================================
     // INCOME
     // =================================================
 
-    const convertedIncomeItems = incomeItems.map((item) => ({
+    const convertedIncomeItems = (isIncomeConversionReady ? incomeItems : []).map((item) => ({
       ...item,
 
       amount: convertCurrency(
@@ -68,7 +64,7 @@ export function useConvertedFinanceItems() {
     // EXPENSE
     // =================================================
 
-    const convertedExpenseItems = expenseItems.map((item) => ({
+    const convertedExpenseItems = (isExpenseConversionReady ? expenseItems : []).map((item) => ({
       ...item,
 
       amount: convertCurrency(
@@ -85,7 +81,7 @@ export function useConvertedFinanceItems() {
     // LOAN
     // =================================================
 
-    const convertedLoanItems = loanItems.map((item) => ({
+    const convertedLoanItems = (isLoanConversionReady ? loanItems : []).map((item) => ({
       ...item,
 
       principalAmount: convertCurrency(
@@ -127,7 +123,7 @@ export function useConvertedFinanceItems() {
     displayCurrency,
     usdToIdrRate,
 
-    isCurrencyConversionReady,
+    hasValidRate, isIncomeConversionReady, isExpenseConversionReady, isLoanConversionReady,
   ]);
 
   return {
@@ -138,6 +134,7 @@ export function useConvertedFinanceItems() {
 
     needsExchangeRate,
     isCurrencyConversionReady,
+    hasValidRate, isIncomeConversionReady, isExpenseConversionReady, isLoanConversionReady,
 
     isExchangeRateLoading,
     exchangeRateError,

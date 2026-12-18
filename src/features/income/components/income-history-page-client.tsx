@@ -52,7 +52,7 @@ export default function IncomeHistoryPageClient({ initialChartFilters }: { initi
   const {
     incomeItems: convertedIncomeItems,
     displayCurrency,
-    isCurrencyConversionReady,
+    isIncomeConversionReady: isCurrencyConversionReady,
   } = useConvertedFinanceItems();
 
   const convertedIncomeById = new Map(
@@ -184,7 +184,7 @@ export default function IncomeHistoryPageClient({ initialChartFilters }: { initi
           items={[
             {
               label: "Total Income",
-              value: isCurrencyConversionReady
+              value: isCurrencyConversionReady && !isIncomeLoading && !incomeError
                 ? formatCurrency(totalVisibleIncome, displayCurrency)
                 : "—",
               description: "Total amount from visible records.",
@@ -196,7 +196,7 @@ export default function IncomeHistoryPageClient({ initialChartFilters }: { initi
             },
             {
               label: "Average Income",
-              value: isCurrencyConversionReady
+              value: isCurrencyConversionReady && !isIncomeLoading && !incomeError
                 ? formatCurrency(averageVisibleIncome, displayCurrency)
                 : "—",
               description: "Average amount per visible record.",

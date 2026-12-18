@@ -1,5 +1,7 @@
 "use client";
 
+import { withSummaryReadiness } from "@/lib/finance-readiness";
+
 import Link from "next/link";
 import MonthlyCashFlowChart from "@/components/dashboard/monthly-cash-flow-chart";
 import DashboardCardHeader from "@/components/dashboard/dashboard-card-header";
@@ -66,6 +68,7 @@ export default function AnalysisPageClient() {
     isNetWorthReady,
     financialHealthScore,
     displayCurrency,
+    isIncomeSummaryReady, isExpenseSummaryReady, isLoanSummaryReady, isCashFlowSummaryReady, isDebtRatioReady, isPortfolioValuationComplete,
   } = useFinanceSummary();
 
   const hasInvestmentData =
@@ -78,7 +81,7 @@ export default function AnalysisPageClient() {
     hasInvestmentData ||
     loanItems.length > 0;
 
-  const healthMetrics = buildHealthMetrics({
+  const healthMetrics = withSummaryReadiness(buildHealthMetrics({
     totalIncome,
     savingsRate,
     debtToIncomeRatio,
@@ -87,15 +90,15 @@ export default function AnalysisPageClient() {
     portfolioValue,
     investmentReturnRate,
     currency: displayCurrency,
-  });
+  }), [isCashFlowSummaryReady, isDebtRatioReady, isNetWorthReady, isPortfolioValuationComplete]);
 
-  const monthlyReview = buildMonthlyReview({
+  const monthlyReview = withSummaryReadiness(buildMonthlyReview({
     totalIncome,
     totalExpenses,
     monthlySurplus,
     totalLoanBalance,
     currency: displayCurrency,
-  });
+  }), [isIncomeSummaryReady, isExpenseSummaryReady, isCashFlowSummaryReady, isLoanSummaryReady]);
 
   const insights = buildFinancialInsights({
     totalIncome,
@@ -106,6 +109,11 @@ export default function AnalysisPageClient() {
     portfolioValue,
     netGain,
     currency: displayCurrency,
+  }).map((insight, index) => [isCashFlowSummaryReady, isCashFlowSummaryReady, isDebtRatioReady, isPortfolioValuationComplete][index] ? insight : {
+    ...insight,
+    title: "Financial data unavailable",
+    description: "Waiting for complete records and currency conversion before assessing this metric.",
+    tone: "neutral" as const,
   });
 
   const recommendedActions = buildRecommendedActions();

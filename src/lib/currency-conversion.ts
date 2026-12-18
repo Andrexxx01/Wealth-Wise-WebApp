@@ -48,6 +48,7 @@ export function convertCurrencyWithUsdRates({
   toCurrency: string;
   usdRates: FxRatesByCurrency;
 }): number | null {
+  if (!Number.isFinite(amount)) return null;
   const normalizedFrom = normalizeCurrencyCode(fromCurrency);
   const normalizedTo = normalizeCurrencyCode(toCurrency);
 
@@ -62,7 +63,8 @@ export function convertCurrencyWithUsdRates({
     return null;
   }
 
-  return (amount / fromRate) * toRate;
+  const converted = (amount / fromRate) * toRate;
+  return Number.isFinite(converted) ? converted : null;
 }
 
 export function convertCurrency(
@@ -71,7 +73,7 @@ export function convertCurrency(
   toCurrency: UserCurrency,
   usdToIdrRate: number,
 ) {
-  if (usdToIdrRate <= 0) {
+  if (!Number.isFinite(usdToIdrRate) || usdToIdrRate <= 0) {
     throw new Error("Exchange rate must be greater than 0.");
   }
 
