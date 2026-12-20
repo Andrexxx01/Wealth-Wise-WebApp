@@ -114,6 +114,8 @@ export default function LoansHistoryPageClient() {
   return (
     <>
       <HistoryPageShell
+        isLoading={isLoanLoading}
+        error={loanError}
         eyebrow="Loan History"
         title="All loan records"
         description="Review every loan account you have added to WealthWise."

@@ -1,5 +1,7 @@
 "use client";
 
+import FinanceDataStatus from "@/components/dashboard/finance-data-status";
+
 import { withSummaryReadiness } from "@/lib/finance-readiness";
 
 import Link from "next/link";
@@ -32,6 +34,9 @@ export default function DashboardPageClient() {
     loanItems,
     investmentPortfolioV2,
     investmentTransactionsV2,
+    isIncomeLoading, incomeError, isExpenseLoading, expenseError, isLoanLoading, loanError,
+    isInvestmentPortfolioV2Loading, investmentPortfolioV2Error,
+    isInvestmentTransactionsV2Loading, investmentTransactionsV2Error,
   } = useFinance();
 
   const {
@@ -54,6 +59,11 @@ export default function DashboardPageClient() {
   } = useFinanceSummary();
 
   const { currentUser } = useCurrentUser();
+
+  const isFinanceLoading = isIncomeLoading || isExpenseLoading || isLoanLoading || isInvestmentPortfolioV2Loading || isInvestmentTransactionsV2Loading;
+  const financeError = incomeError ?? expenseError ?? loanError ?? investmentPortfolioV2Error ?? investmentTransactionsV2Error;
+  const financeDataStatus = isFinanceLoading || financeError
+    ? <FinanceDataStatus label="Financial records" isLoading={isFinanceLoading} error={financeError} /> : null;
 
   const hasInvestmentData =
     (investmentPortfolioV2?.summary.totalAssets ?? 0) > 0 ||
@@ -101,6 +111,8 @@ export default function DashboardPageClient() {
           />
         ))}
       </section>
+
+      {hasAnyFinanceData && financeDataStatus}
 
       <InvestmentPerformanceSummary />
 
@@ -164,7 +176,7 @@ export default function DashboardPageClient() {
                   />
                 </div>
               </>
-            ) : (
+            ) : financeDataStatus ?? (
               <EmptyState
                 title="No financial score yet"
                 description="Start with income for the current month so WealthWise can calculate your financial health score."
@@ -204,7 +216,7 @@ export default function DashboardPageClient() {
                   />
                 ))}
               </div>
-            ) : (
+            ) : financeDataStatus ?? (
               <EmptyState
                 title="No snapshot yet"
                 description="Your income, investment, and essential spending snapshot will appear after you add financial records."
@@ -248,7 +260,7 @@ export default function DashboardPageClient() {
                   />
                 ))}
               </div>
-            ) : (
+            ) : financeDataStatus ?? (
               <EmptyState
                 title="No recent activity yet"
                 description="Your latest income, expense, and investment transactions will appear here."

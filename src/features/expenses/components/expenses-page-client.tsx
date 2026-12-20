@@ -1,5 +1,7 @@
 "use client";
 
+import FinanceDataStatus from "@/components/dashboard/finance-data-status";
+
 import { withSummaryReadiness } from "@/lib/finance-readiness";
 
 import ChartCategoryFilter from "@/components/dashboard/chart-category-filter";
@@ -170,7 +172,9 @@ export default function ExpensesPageClient() {
                 title="Top Spending Areas"
               />
 
-              {expenseCategoryBreakdown.length > 0 ? (
+              {!isExpenseSummaryReady ? (
+                <FinanceDataStatus label="Expense breakdown" isLoading={isExpenseLoading} error={expenseError ?? (!isCurrencyConversionReady ? exchangeRateError : null)} waitingForConversion={!isCurrencyConversionReady} />
+              ) : expenseCategoryBreakdown.length > 0 ? (
                 <div className="space-y-4">
                   {expenseCategoryBreakdown.map((item) => (
                     <DashboardListItem
@@ -224,7 +228,9 @@ export default function ExpensesPageClient() {
                   </Button>
               </div>
 
-              {recentExpenses.length > 0 ? (
+              {isExpenseLoading || expenseError ? (
+                <FinanceDataStatus label="Expense records" isLoading={isExpenseLoading} error={expenseError} />
+              ) : recentExpenses.length > 0 ? (
                 <div className="space-y-4">
                   {recentExpenses.map((item) => (
                     <DashboardListItem

@@ -120,6 +120,8 @@ export default function IncomeHistoryPageClient({ initialChartFilters }: { initi
   return (
     <>
       <HistoryPageShell
+        isLoading={isIncomeLoading}
+        error={incomeError}
         eyebrow="Income History"
         title="All income records"
         description="Review every income record you have added to WealthWise."

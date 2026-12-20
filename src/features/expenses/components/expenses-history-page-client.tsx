@@ -117,6 +117,8 @@ export default function ExpensesHistoryPageClient({ initialChartFilters }: { ini
   return (
     <>
       <HistoryPageShell
+        isLoading={isExpenseLoading}
+        error={expenseError}
         eyebrow="Expense History"
         title="All expense records"
         description="Review every spending record you have added to WealthWise."

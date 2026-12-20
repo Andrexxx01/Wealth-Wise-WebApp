@@ -1,5 +1,7 @@
 "use client";
 
+import FinanceDataStatus from "@/components/dashboard/finance-data-status";
+
 import { withSummaryReadiness } from "@/lib/finance-readiness";
 
 import ChartCategoryFilter from "@/components/dashboard/chart-category-filter";
@@ -157,7 +159,9 @@ export default function IncomePageClient() {
                 title="Current Breakdown"
               />
 
-              {hasCurrentMonthIncome ? (
+              {!isIncomeSummaryReady ? (
+                <FinanceDataStatus label="Income breakdown" isLoading={isIncomeLoading} error={incomeError ?? (!isCurrencyConversionReady ? exchangeRateError : null)} waitingForConversion={!isCurrencyConversionReady} />
+              ) : hasCurrentMonthIncome ? (
                 <div className="space-y-4">
                   {incomeSources.map((item) => (
                     <DashboardListItem
@@ -207,7 +211,9 @@ export default function IncomePageClient() {
                   </Button>
               </div>
 
-              {recentIncome.length > 0 ? (
+              {isIncomeLoading || incomeError ? (
+                <FinanceDataStatus label="Income records" isLoading={isIncomeLoading} error={incomeError} />
+              ) : recentIncome.length > 0 ? (
                 <div className="space-y-4">
                   {recentIncome.map((item) => (
                     <DashboardListItem

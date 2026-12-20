@@ -1,5 +1,6 @@
 "use client";
 
+import FinanceDataStatus from "@/components/dashboard/finance-data-status";
 import Link from "next/link";
 import EmptyState from "@/components/dashboard/empty-state";
 import SectionHeader from "@/components/dashboard/section-header";
@@ -14,6 +15,8 @@ export default function HistoryPageShell({
   backHref,
   backLabel,
   isEmpty,
+  isLoading = false,
+  error = null,
   emptyTitle,
   emptyDescription,
   emptyActionHref,
@@ -38,11 +41,13 @@ export default function HistoryPageShell({
         }
       />
 
-      {toolbar ? <div>{toolbar}</div> : null}
+      {!isLoading && !error && toolbar ? <div>{toolbar}</div> : null}
 
       <Card className="rounded-[32px] border-slate-200 bg-white shadow-none">
         <CardContent className="p-6">
-          {isEmpty ? (
+          {isLoading || error ? (
+            <FinanceDataStatus label={eyebrow} isLoading={isLoading} error={error} />
+          ) : isEmpty ? (
             <EmptyState
               title={emptyTitle}
               description={emptyDescription}

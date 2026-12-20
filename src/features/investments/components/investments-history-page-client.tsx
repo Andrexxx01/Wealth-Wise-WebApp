@@ -384,6 +384,8 @@ export default function InvestmentsHistoryPageClient({ initialChartFilters }: { 
   return (
     <>
       <HistoryPageShell
+        isLoading={isInvestmentTransactionsV2Loading}
+        error={investmentTransactionsV2Error}
         eyebrow="Investment History"
         title="All investment transactions"
         description="Review every investment purchase, sale, deposit, and principal transaction recorded in WealthWise."

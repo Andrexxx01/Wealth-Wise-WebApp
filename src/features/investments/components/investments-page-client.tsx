@@ -1,5 +1,7 @@
 "use client";
 
+import FinanceDataStatus from "@/components/dashboard/finance-data-status";
+
 import Link from "next/link";
 
 import ChartCategoryFilter from "@/components/dashboard/chart-category-filter";
@@ -673,7 +675,9 @@ export default function InvestmentsPageClient() {
                 title="Portfolio Allocation"
               />
 
-              {investmentAllocation.length > 0 ? (
+              {!isPortfolioSummaryReady ? (
+                <FinanceDataStatus label="Portfolio allocation" isLoading={isInvestmentPortfolioV2Loading || portfolioSummary === null} error={investmentPortfolioV2Error} />
+              ) : investmentAllocation.length > 0 ? (
                 <div className="space-y-4">
                   {investmentAllocation.map((item) => (
                     <DashboardListItem

@@ -1,5 +1,7 @@
 "use client";
 
+import FinanceDataStatus from "@/components/dashboard/finance-data-status";
+
 import { withSummaryReadiness } from "@/lib/finance-readiness";
 
 import ChartCategoryFilter from "@/components/dashboard/chart-category-filter";
@@ -185,7 +187,9 @@ export default function LoansPageClient() {
                 title="Active Debt List"
               />
 
-              {loanAccounts.length > 0 ? (
+              {isLoanLoading || loanError ? (
+                <FinanceDataStatus label="Loan accounts" isLoading={isLoanLoading} error={loanError} />
+              ) : loanAccounts.length > 0 ? (
                 <div className="space-y-4">
                   {loanAccounts.map((item) => (
                     <DashboardListItem
@@ -262,7 +266,9 @@ export default function LoansPageClient() {
                   </Button>
               </div>
 
-              {upcomingPayments.length > 0 ? (
+              {isLoanLoading || loanError ? (
+                <FinanceDataStatus label="Upcoming loan payments" isLoading={isLoanLoading} error={loanError} />
+              ) : upcomingPayments.length > 0 ? (
                 <div className="space-y-4">
                   {upcomingPayments.map((item) => (
                     <DashboardListItem

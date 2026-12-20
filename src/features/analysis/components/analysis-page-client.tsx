@@ -1,5 +1,7 @@
 "use client";
 
+import FinanceDataStatus from "@/components/dashboard/finance-data-status";
+
 import { withSummaryReadiness } from "@/lib/finance-readiness";
 
 import Link from "next/link";
@@ -52,6 +54,9 @@ export default function AnalysisPageClient() {
     loanItems,
     investmentPortfolioV2,
     investmentTransactionsV2,
+    isIncomeLoading, incomeError, isExpenseLoading, expenseError, isLoanLoading, loanError,
+    isInvestmentPortfolioV2Loading, investmentPortfolioV2Error,
+    isInvestmentTransactionsV2Loading, investmentTransactionsV2Error,
   } = useFinance();
 
   const {
@@ -70,6 +75,11 @@ export default function AnalysisPageClient() {
     displayCurrency,
     isIncomeSummaryReady, isExpenseSummaryReady, isLoanSummaryReady, isCashFlowSummaryReady, isDebtRatioReady, isPortfolioValuationComplete,
   } = useFinanceSummary();
+
+  const isFinanceLoading = isIncomeLoading || isExpenseLoading || isLoanLoading || isInvestmentPortfolioV2Loading || isInvestmentTransactionsV2Loading;
+  const financeError = incomeError ?? expenseError ?? loanError ?? investmentPortfolioV2Error ?? investmentTransactionsV2Error;
+  const financeDataStatus = isFinanceLoading || financeError
+    ? <FinanceDataStatus label="Financial records" isLoading={isFinanceLoading} error={financeError} /> : null;
 
   const hasInvestmentData =
     (investmentPortfolioV2?.summary.totalAssets ?? 0) > 0 ||
@@ -134,6 +144,8 @@ export default function AnalysisPageClient() {
         description="WealthWise turns your income, expenses, investments, and loans into a clearer financial story so you can make smarter decisions with more confidence."
       />
 
+      {hasAnyFinanceData && financeDataStatus}
+
       <InvestmentPerformanceSummary />
 
       <MonthlyCashFlowChart />
@@ -183,7 +195,7 @@ export default function AnalysisPageClient() {
                   />
                 </div>
               </>
-            ) : (
+            ) : financeDataStatus ?? (
               <EmptyState
                 title="No analysis yet"
                 description="Add income, expenses, investments, or loans to generate your financial health analysis."
@@ -232,7 +244,7 @@ export default function AnalysisPageClient() {
                   />
                 ))}
               </div>
-            ) : (
+            ) : financeDataStatus ?? (
               <EmptyState
                 title="No monthly review yet"
                 description="Your monthly income, expenses, surplus, and debt signals will appear after you add records."
@@ -291,7 +303,7 @@ export default function AnalysisPageClient() {
                   </DashboardListItem>
                 ))}
               </div>
-            ) : (
+            ) : financeDataStatus ?? (
               <EmptyState
                 title="No insights yet"
                 description="WealthWise will generate insights once your financial records are available."
@@ -329,7 +341,7 @@ export default function AnalysisPageClient() {
                   </DashboardListItem>
                 ))}
               </div>
-            ) : (
+            ) : financeDataStatus ?? (
               <EmptyState
                 title="No recommendations yet"
                 description="Recommendations will become more useful after you add income, expenses, investments, and loan data."

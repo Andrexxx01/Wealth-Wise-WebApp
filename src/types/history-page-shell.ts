@@ -7,6 +7,8 @@ export type HistoryPageShellProps = {
   backHref: string;
   backLabel: string;
   isEmpty: boolean;
+  isLoading?: boolean;
+  error?: string | null;
   emptyTitle: string;
   emptyDescription: string;
   emptyActionHref: string;
