@@ -45,6 +45,7 @@ function formatExpenseCategory(category: string) {
 }
 
 export default function ExpensesPageClient() {
+  const { refreshExpenses } = useFinance();
   const chartRange = useChartMonthRange(EXPENSE_CATEGORY_OPTIONS);
   const { category: chartCategory, changeCategory: setChartCategory } = chartRange;
   const chartCategoryLabel = EXPENSE_CATEGORY_OPTIONS.find((option) => option.value === chartCategory)?.label ?? "All categories";
@@ -173,7 +174,7 @@ export default function ExpensesPageClient() {
               />
 
               {!isExpenseSummaryReady ? (
-                <FinanceDataStatus label="Expense breakdown" isLoading={isExpenseLoading} error={expenseError ?? (!isCurrencyConversionReady ? exchangeRateError : null)} waitingForConversion={!isCurrencyConversionReady} />
+                <FinanceDataStatus label="Expense breakdown" isLoading={isExpenseLoading} error={expenseError ?? (!isCurrencyConversionReady ? exchangeRateError : null)} waitingForConversion={!isCurrencyConversionReady} onRetry={expenseError ? refreshExpenses : undefined} />
               ) : expenseCategoryBreakdown.length > 0 ? (
                 <div className="space-y-4">
                   {expenseCategoryBreakdown.map((item) => (
@@ -229,7 +230,7 @@ export default function ExpensesPageClient() {
               </div>
 
               {isExpenseLoading || expenseError ? (
-                <FinanceDataStatus label="Expense records" isLoading={isExpenseLoading} error={expenseError} />
+                <FinanceDataStatus label="Expense records" isLoading={isExpenseLoading} error={expenseError} onRetry={expenseError ? refreshExpenses : undefined} />
               ) : recentExpenses.length > 0 ? (
                 <div className="space-y-4">
                   {recentExpenses.map((item) => (

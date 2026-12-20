@@ -9,6 +9,7 @@ export type HistoryPageShellProps = {
   isEmpty: boolean;
   isLoading?: boolean;
   error?: string | null;
+  onRetry?: () => Promise<void>;
   emptyTitle: string;
   emptyDescription: string;
   emptyActionHref: string;

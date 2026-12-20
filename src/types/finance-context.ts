@@ -19,6 +19,11 @@ import type { LoanItem } from "@/types/loan";
 import type { UpdateInvestmentAssetV2Payload } from "@/types/investment-v2";
 
 export type FinanceContextValue = {
+  refreshIncome: () => Promise<void>;
+  refreshExpenses: () => Promise<void>;
+  refreshLoans: () => Promise<void>;
+  refreshLoanPayments: () => Promise<void>;
+  retryFailedFinanceData: () => Promise<void>;
   incomeItems: IncomeItem[];
   expenseItems: ExpenseItem[];
   loanItems: LoanItem[];

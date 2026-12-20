@@ -17,6 +17,7 @@ export default function HistoryPageShell({
   isEmpty,
   isLoading = false,
   error = null,
+  onRetry,
   emptyTitle,
   emptyDescription,
   emptyActionHref,
@@ -46,7 +47,7 @@ export default function HistoryPageShell({
       <Card className="rounded-[32px] border-slate-200 bg-white shadow-none">
         <CardContent className="p-6">
           {isLoading || error ? (
-            <FinanceDataStatus label={eyebrow} isLoading={isLoading} error={error} />
+            <FinanceDataStatus label={eyebrow} isLoading={isLoading} error={error} onRetry={onRetry} />
           ) : isEmpty ? (
             <EmptyState
               title={emptyTitle}

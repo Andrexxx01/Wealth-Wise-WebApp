@@ -51,6 +51,7 @@ function formatLoanStatus(status: string) {
 }
 
 export default function LoansPageClient() {
+  const { refreshLoans } = useFinance();
   const chartRange = useChartMonthRange(LOAN_CATEGORY_OPTIONS);
   const { category: chartCategory, changeCategory: setChartCategory } = chartRange;
   const chartCategoryLabel = LOAN_CATEGORY_OPTIONS.find((option) => option.value === chartCategory)?.label ?? "All categories";
@@ -188,7 +189,7 @@ export default function LoansPageClient() {
               />
 
               {isLoanLoading || loanError ? (
-                <FinanceDataStatus label="Loan accounts" isLoading={isLoanLoading} error={loanError} />
+                <FinanceDataStatus label="Loan accounts" isLoading={isLoanLoading} error={loanError} onRetry={loanError ? refreshLoans : undefined} />
               ) : loanAccounts.length > 0 ? (
                 <div className="space-y-4">
                   {loanAccounts.map((item) => (
@@ -267,7 +268,7 @@ export default function LoansPageClient() {
               </div>
 
               {isLoanLoading || loanError ? (
-                <FinanceDataStatus label="Upcoming loan payments" isLoading={isLoanLoading} error={loanError} />
+                <FinanceDataStatus label="Upcoming loan payments" isLoading={isLoanLoading} error={loanError} onRetry={loanError ? refreshLoans : undefined} />
               ) : upcomingPayments.length > 0 ? (
                 <div className="space-y-4">
                   {upcomingPayments.map((item) => (

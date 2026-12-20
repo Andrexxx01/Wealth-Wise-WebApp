@@ -35,6 +35,7 @@ import useHistoryClearAll from "@/hooks/use-history-clear-all";
 import HistorySummaryGrid from "@/components/dashboard/history-summary-grid";
 
 export default function LoansHistoryPageClient() {
+  const { refreshLoans } = useFinance();
   const {
     selectedRecord: selectedLoan,
     isEditDialogOpen: isEditLoanOpen,
@@ -114,6 +115,7 @@ export default function LoansHistoryPageClient() {
   return (
     <>
       <HistoryPageShell
+        onRetry={refreshLoans}
         isLoading={isLoanLoading}
         error={loanError}
         eyebrow="Loan History"

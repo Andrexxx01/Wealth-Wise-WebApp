@@ -1,4 +1,5 @@
 "use client";
+import { useFinanceLoader } from "@/features/finance/hooks/use-finance-loader";
 import { getLoanPayments, mutateLoanPayment } from "@/features/loans/api/loan-payment-api";
 import type { LoanPaymentItem, LoanPaymentPayload, LoanPaymentResult } from "@/types/loan-payment";
 
@@ -73,6 +74,9 @@ import {
   updateLoanItem,
 } from "@/features/loans/api/loan-api";
 
+async function loadInvestmentTransactions() { return (await getInvestmentRecentTransactionsV2()).data; }
+async function loadInvestmentContributions() { return (await getInvestmentContributionsV2()).data; }
+
 const INVESTMENT_PORTFOLIO_RETRY_DELAY_MS = 10_000;
 
 const MAX_INVESTMENT_PORTFOLIO_PRICE_RETRIES = 1;
@@ -84,7 +88,7 @@ export default function FinanceProvider({ children }: FinanceProviderProps) {
   // INCOME STATE
   // =====================================================
 
-  const [incomeItems, setIncomeItems] = useState<IncomeItem[]>([]);
+  const [incomeItems, setIncomeItemsState] = useState<IncomeItem[]>([]);
 
   const [isIncomeLoading, setIsIncomeLoading] = useState(true);
 
@@ -94,7 +98,7 @@ export default function FinanceProvider({ children }: FinanceProviderProps) {
   // EXPENSE STATE
   // =====================================================
 
-  const [expenseItems, setExpenseItems] = useState<ExpenseItem[]>([]);
+  const [expenseItems, setExpenseItemsState] = useState<ExpenseItem[]>([]);
 
   const [isExpenseLoading, setIsExpenseLoading] = useState(true);
 
@@ -118,7 +122,7 @@ export default function FinanceProvider({ children }: FinanceProviderProps) {
   // INVESTMENT TRANSACTIONS V2 STATE
   // =====================================================
 
-  const [investmentTransactionsV2, setInvestmentTransactionsV2] = useState<
+  const [investmentTransactionsV2, setInvestmentTransactionsV2State] = useState<
     InvestmentRecentTransactionV2Item[]
   >([]);
 
@@ -134,7 +138,7 @@ export default function FinanceProvider({ children }: FinanceProviderProps) {
   // INVESTMENT CONTRIBUTIONS V2 STATE
   // =====================================================
 
-  const [investmentContributionsV2, setInvestmentContributionsV2] = useState<
+  const [investmentContributionsV2, setInvestmentContributionsV2State] = useState<
     InvestmentContributionV2Item[]
   >([]);
 
@@ -162,16 +166,10 @@ export default function FinanceProvider({ children }: FinanceProviderProps) {
   // LOAN STATE
   // =====================================================
 
-  const [loanPaymentItems, setLoanPaymentItems] = useState<LoanPaymentItem[]>([]);
+  const [loanPaymentItems, setLoanPaymentItemsState] = useState<LoanPaymentItem[]>([]);
   const [isLoanPaymentLoading, setIsLoanPaymentLoading] = useState(true);
   const [loanPaymentError, setLoanPaymentError] = useState<string | null>(null);
-  useEffect(() => {
-    let active = true;
-    getLoanPayments().then((items) => { if (active) setLoanPaymentItems(items); })
-      .catch((error: unknown) => { if (active) setLoanPaymentError(error instanceof Error ? error.message : "Unable to load payments."); })
-      .finally(() => { if (active) setIsLoanPaymentLoading(false); });
-    return () => { active = false; };
-  }, []);
+  const { refresh: refreshLoanPayments, update: setLoanPaymentItems } = useFinanceLoader(getLoanPayments, setLoanPaymentItemsState, setIsLoanPaymentLoading, setLoanPaymentError, "Unable to load payments.");
   function applyLoanPaymentResult(result: LoanPaymentResult) {
     setLoanItems((items) => items.map((loan) => loan.id === result.loan.id ? result.loan : loan));
     setLoanPaymentItems((items) => {
@@ -183,7 +181,7 @@ export default function FinanceProvider({ children }: FinanceProviderProps) {
   async function updateLoanPayment(loanId: string, paymentId: string, payload: LoanPaymentPayload) { applyLoanPaymentResult(await mutateLoanPayment(loanId, payload, paymentId)); }
   async function deleteLoanPayment(loanId: string, paymentId: string) { applyLoanPaymentResult(await mutateLoanPayment(loanId, undefined, paymentId, true)); }
 
-  const [loanItems, setLoanItems] = useState<LoanItem[]>([]);
+  const [loanItems, setLoanItemsState] = useState<LoanItem[]>([]);
 
   const [isLoanLoading, setIsLoanLoading] = useState(true);
 
@@ -237,49 +235,8 @@ export default function FinanceProvider({ children }: FinanceProviderProps) {
   // REFRESH INVESTMENT TRANSACTIONS V2
   // =====================================================
 
-  const refreshInvestmentTransactionsV2 = useCallback(async () => {
-    try {
-      setIsInvestmentTransactionsV2Loading(true);
-
-      setInvestmentTransactionsV2Error(null);
-
-      const response = await getInvestmentRecentTransactionsV2();
-
-      setInvestmentTransactionsV2(response.data);
-    } catch (error) {
-      console.error("Failed to load investment transactions V2:", error);
-
-      setInvestmentTransactionsV2Error(
-        "Failed to load investment transactions.",
-      );
-    } finally {
-      setIsInvestmentTransactionsV2Loading(false);
-    }
-  }, []);
-
-  // =====================================================
-  // REFRESH INVESTMENT CONTRIBUTIONS V2
-  // =====================================================
-
-  const refreshInvestmentContributionsV2 = useCallback(async () => {
-    try {
-      setIsInvestmentContributionsV2Loading(true);
-
-      setInvestmentContributionsV2Error(null);
-
-      const response = await getInvestmentContributionsV2();
-
-      setInvestmentContributionsV2(response.data);
-    } catch (error) {
-      console.error("Failed to load investment contributions V2:", error);
-
-      setInvestmentContributionsV2Error(
-        "Failed to load investment contributions.",
-      );
-    } finally {
-      setIsInvestmentContributionsV2Loading(false);
-    }
-  }, []);
+  const { refresh: refreshInvestmentTransactionsV2 } = useFinanceLoader(loadInvestmentTransactions, setInvestmentTransactionsV2State, setIsInvestmentTransactionsV2Loading, setInvestmentTransactionsV2Error, "Failed to load investment transactions.");
+  const { refresh: refreshInvestmentContributionsV2 } = useFinanceLoader(loadInvestmentContributions, setInvestmentContributionsV2State, setIsInvestmentContributionsV2Loading, setInvestmentContributionsV2Error, "Failed to load investment contributions.");
 
   // =====================================================
   // REFRESH ALL INVESTMENT V2 DATA
@@ -297,119 +254,21 @@ export default function FinanceProvider({ children }: FinanceProviderProps) {
     refreshInvestmentContributionsV2,
   ]);
 
-  // =====================================================
-  // LOAD INCOME
-  // =====================================================
+  const { refresh: refreshIncome, update: setIncomeItems } = useFinanceLoader(getIncomeItems, setIncomeItemsState, setIsIncomeLoading, setIncomeError, "Failed to load income records.");
+  const { refresh: refreshExpenses, update: setExpenseItems } = useFinanceLoader(getExpenseItems, setExpenseItemsState, setIsExpenseLoading, setExpenseError, "Failed to load expense records.");
+  const { refresh: refreshLoans, update: setLoanItems } = useFinanceLoader(getLoanItems, setLoanItemsState, setIsLoanLoading, setLoanError, "Failed to load loan records.");
 
-  useEffect(() => {
-    let isMounted = true;
-
-    async function loadIncomeItems() {
-      try {
-        setIsIncomeLoading(true);
-
-        setIncomeError(null);
-
-        const data = await getIncomeItems();
-
-        if (isMounted) {
-          setIncomeItems(data);
-        }
-      } catch (error) {
-        console.error("Failed to load income items:", error);
-
-        if (isMounted) {
-          setIncomeError("Failed to load income records.");
-        }
-      } finally {
-        if (isMounted) {
-          setIsIncomeLoading(false);
-        }
-      }
-    }
-
-    void loadIncomeItems();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  // =====================================================
-  // LOAD EXPENSE
-  // =====================================================
-
-  useEffect(() => {
-    let isMounted = true;
-
-    async function loadExpenseItems() {
-      try {
-        setIsExpenseLoading(true);
-
-        setExpenseError(null);
-
-        const data = await getExpenseItems();
-
-        if (isMounted) {
-          setExpenseItems(data);
-        }
-      } catch (error) {
-        console.error("Failed to load expense items:", error);
-
-        if (isMounted) {
-          setExpenseError("Failed to load expense records.");
-        }
-      } finally {
-        if (isMounted) {
-          setIsExpenseLoading(false);
-        }
-      }
-    }
-
-    void loadExpenseItems();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  // =====================================================
-  // LOAD LOANS
-  // =====================================================
-
-  useEffect(() => {
-    let isMounted = true;
-
-    async function loadLoanItems() {
-      try {
-        setIsLoanLoading(true);
-
-        setLoanError(null);
-
-        const data = await getLoanItems();
-
-        if (isMounted) {
-          setLoanItems(data);
-        }
-      } catch (error) {
-        console.error("Failed to load loan items:", error);
-
-        if (isMounted) {
-          setLoanError("Failed to load loan records.");
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoanLoading(false);
-        }
-      }
-    }
-
-    void loadLoanItems();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  async function retryFailedFinanceData() {
+    await Promise.all([
+      ...(incomeError ? [refreshIncome()] : []),
+      ...(expenseError ? [refreshExpenses()] : []),
+      ...(loanError ? [refreshLoans()] : []),
+      ...(loanPaymentError ? [refreshLoanPayments()] : []),
+      ...(investmentPortfolioV2Error ? [refreshInvestmentPortfolioV2()] : []),
+      ...(investmentTransactionsV2Error ? [refreshInvestmentTransactionsV2()] : []),
+      ...(investmentContributionsV2Error ? [refreshInvestmentContributionsV2()] : []),
+    ]);
+  }
 
   // =====================================================
   // INITIAL LOAD INVESTMENT V2
@@ -727,6 +586,7 @@ export default function FinanceProvider({ children }: FinanceProviderProps) {
   // =====================================================
 
   const value: FinanceContextValue = {
+    refreshIncome, refreshExpenses, refreshLoans, refreshLoanPayments, retryFailedFinanceData,
     loanPaymentItems, isLoanPaymentLoading, loanPaymentError,
     addLoanPayment, updateLoanPayment, deleteLoanPayment,
     incomeItems,

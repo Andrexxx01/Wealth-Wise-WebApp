@@ -37,6 +37,7 @@ import HistorySummaryGrid from "@/components/dashboard/history-summary-grid";
 import { useConvertedFinanceItems } from "@/features/finance/hooks/use-converted-finance-items";
 
 export default function ExpensesHistoryPageClient({ initialChartFilters }: { initialChartFilters?: ChartHistorySeed }) {
+  const { refreshExpenses } = useFinance();
   const {
     selectedRecord: selectedExpense,
     isEditDialogOpen: isEditExpenseOpen,
@@ -117,6 +118,7 @@ export default function ExpensesHistoryPageClient({ initialChartFilters }: { ini
   return (
     <>
       <HistoryPageShell
+        onRetry={refreshExpenses}
         isLoading={isExpenseLoading}
         error={expenseError}
         eyebrow="Expense History"

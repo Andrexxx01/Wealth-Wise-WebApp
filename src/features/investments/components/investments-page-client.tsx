@@ -179,6 +179,7 @@ function getDeleteInvestmentAssetErrorMessage(error: unknown) {
 }
 
 export default function InvestmentsPageClient() {
+  const { refreshInvestmentPortfolioV2 } = useFinance();
   const chartRange = useChartMonthRange(INVESTMENT_CATEGORY_FILTER_OPTIONS);
   const { category: chartCategory, changeCategory: setChartCategory } = chartRange;
   const chartCategoryOptions = INVESTMENT_CATEGORY_FILTER_OPTIONS.filter((option) => option.value !== "ALL");
@@ -676,7 +677,7 @@ export default function InvestmentsPageClient() {
               />
 
               {!isPortfolioSummaryReady ? (
-                <FinanceDataStatus label="Portfolio allocation" isLoading={isInvestmentPortfolioV2Loading || portfolioSummary === null} error={investmentPortfolioV2Error} />
+                <FinanceDataStatus label="Portfolio allocation" isLoading={isInvestmentPortfolioV2Loading || portfolioSummary === null} error={investmentPortfolioV2Error} onRetry={investmentPortfolioV2Error ? refreshInvestmentPortfolioV2 : undefined} />
               ) : investmentAllocation.length > 0 ? (
                 <div className="space-y-4">
                   {investmentAllocation.map((item) => (

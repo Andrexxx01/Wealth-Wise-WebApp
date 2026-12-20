@@ -1,4 +1,5 @@
 "use client";
+import FinanceDataStatus from "@/components/dashboard/finance-data-status";
 import HistoryCsvExport from "@/components/dashboard/history-csv-export";
 import type { ChartHistorySeed } from "@/lib/finance-chart-history";
 import { LOAN_CATEGORY_OPTIONS } from "@/constants/finance-options";
@@ -64,6 +65,7 @@ function PaymentForm({ payment, onClose }: { payment?: LoanPaymentItem; onClose:
   );
 }
 export default function LoanPaymentsPage({ initialChartFilters }: { initialChartFilters?: ChartHistorySeed }) {
+  const { refreshLoans, refreshLoanPayments } = useFinance();
   const { loanItems, loanPaymentItems, isLoanLoading, loanError, isLoanPaymentLoading, loanPaymentError, deleteLoanPayment } = useFinance();
   const [editor, setEditor] = useState<LoanPaymentItem | "new" | null>(null);
   const [filter, setFilter] = useState("ALL"), [page, setPage] = useState(1);
@@ -90,8 +92,8 @@ export default function LoanPaymentsPage({ initialChartFilters }: { initialChart
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4"><div><h1 className="text-3xl font-black text-slate-900">Loan Payments</h1><p className="mt-2 text-slate-500">Actual dated payments. Earlier balance reductions are not converted into estimated payment history.</p></div><div className="flex gap-3"><Button variant="outline" asChild><Link href="/loans">Back to Loans</Link></Button><Button disabled={busy || unavailable || !loanItems.length} onClick={() => { setEditor("new"); setError(""); }}>Record Payment</Button></div></div>
-      {(loanError || loanPaymentError) && <p role="alert" className="text-red-600">{loanError || loanPaymentError} Reload the page to try again.</p>}
-      {(isLoanLoading || isLoanPaymentLoading) && <p className="text-slate-500">Loading loans and payments...</p>}
+      <FinanceDataStatus label="Loans and payments" isLoading={isLoanLoading || isLoanPaymentLoading} error={loanError ?? loanPaymentError}
+        onRetry={async () => { await Promise.all([...(loanError ? [refreshLoans()] : []), ...(loanPaymentError ? [refreshLoanPayments()] : [])]); }} />
       {error && <p role="alert" className="text-red-600">{error}</p>}
       {editor && !unavailable && <PaymentForm key={editor === "new" ? "new" : editor.id} payment={editor === "new" ? undefined : editor} onClose={() => setEditor(null)} />}
       <label className="block max-w-xl text-sm font-semibold text-slate-900">Filter loan<select value={filter} onChange={(e) => { setFilter(e.target.value); setPage(1); }} className={fieldClass}><option value="ALL">All loans</option>{loanItems.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>

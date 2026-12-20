@@ -57,6 +57,7 @@ export default function AnalysisPageClient() {
     isIncomeLoading, incomeError, isExpenseLoading, expenseError, isLoanLoading, loanError,
     isInvestmentPortfolioV2Loading, investmentPortfolioV2Error,
     isInvestmentTransactionsV2Loading, investmentTransactionsV2Error,
+    retryFailedFinanceData,
   } = useFinance();
 
   const {
@@ -79,7 +80,7 @@ export default function AnalysisPageClient() {
   const isFinanceLoading = isIncomeLoading || isExpenseLoading || isLoanLoading || isInvestmentPortfolioV2Loading || isInvestmentTransactionsV2Loading;
   const financeError = incomeError ?? expenseError ?? loanError ?? investmentPortfolioV2Error ?? investmentTransactionsV2Error;
   const financeDataStatus = isFinanceLoading || financeError
-    ? <FinanceDataStatus label="Financial records" isLoading={isFinanceLoading} error={financeError} /> : null;
+    ? <FinanceDataStatus label="Financial records" isLoading={isFinanceLoading} error={financeError} onRetry={retryFailedFinanceData} /> : null;
 
   const hasInvestmentData =
     (investmentPortfolioV2?.summary.totalAssets ?? 0) > 0 ||

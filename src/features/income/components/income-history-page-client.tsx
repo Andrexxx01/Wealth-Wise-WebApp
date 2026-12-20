@@ -40,6 +40,7 @@ import HistorySummaryGrid from "@/components/dashboard/history-summary-grid";
 import { useConvertedFinanceItems } from "@/features/finance/hooks/use-converted-finance-items";
 
 export default function IncomeHistoryPageClient({ initialChartFilters }: { initialChartFilters?: ChartHistorySeed }) {
+  const { refreshIncome } = useFinance();
   const {
     selectedRecord: selectedIncome,
     isEditDialogOpen: isEditIncomeOpen,
@@ -120,6 +121,7 @@ export default function IncomeHistoryPageClient({ initialChartFilters }: { initi
   return (
     <>
       <HistoryPageShell
+        onRetry={refreshIncome}
         isLoading={isIncomeLoading}
         error={incomeError}
         eyebrow="Income History"

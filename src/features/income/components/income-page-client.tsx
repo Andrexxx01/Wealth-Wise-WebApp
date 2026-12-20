@@ -35,6 +35,7 @@ function formatIncomeFrequency(frequency: string) {
 }
 
 export default function IncomePageClient() {
+  const { refreshIncome } = useFinance();
   const chartRange = useChartMonthRange(INCOME_CATEGORY_OPTIONS);
   const { category: chartCategory, changeCategory: setChartCategory } = chartRange;
   const chartCategoryLabel = INCOME_CATEGORY_OPTIONS.find((option) => option.value === chartCategory)?.label ?? "All categories";
@@ -160,7 +161,7 @@ export default function IncomePageClient() {
               />
 
               {!isIncomeSummaryReady ? (
-                <FinanceDataStatus label="Income breakdown" isLoading={isIncomeLoading} error={incomeError ?? (!isCurrencyConversionReady ? exchangeRateError : null)} waitingForConversion={!isCurrencyConversionReady} />
+                <FinanceDataStatus label="Income breakdown" isLoading={isIncomeLoading} error={incomeError ?? (!isCurrencyConversionReady ? exchangeRateError : null)} waitingForConversion={!isCurrencyConversionReady} onRetry={incomeError ? refreshIncome : undefined} />
               ) : hasCurrentMonthIncome ? (
                 <div className="space-y-4">
                   {incomeSources.map((item) => (
@@ -212,7 +213,7 @@ export default function IncomePageClient() {
               </div>
 
               {isIncomeLoading || incomeError ? (
-                <FinanceDataStatus label="Income records" isLoading={isIncomeLoading} error={incomeError} />
+                <FinanceDataStatus label="Income records" isLoading={isIncomeLoading} error={incomeError} onRetry={incomeError ? refreshIncome : undefined} />
               ) : recentIncome.length > 0 ? (
                 <div className="space-y-4">
                   {recentIncome.map((item) => (

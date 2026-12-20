@@ -160,6 +160,7 @@ export default function InvestmentsHistoryPageClient({ initialChartFilters }: { 
   // EDIT DIALOG
   // =====================================================
 
+  const { refreshInvestmentTransactionsV2 } = useFinance();
   const {
     selectedRecord: selectedTransaction,
 
@@ -384,6 +385,7 @@ export default function InvestmentsHistoryPageClient({ initialChartFilters }: { 
   return (
     <>
       <HistoryPageShell
+        onRetry={refreshInvestmentTransactionsV2}
         isLoading={isInvestmentTransactionsV2Loading}
         error={investmentTransactionsV2Error}
         eyebrow="Investment History"
