@@ -1,5 +1,7 @@
 "use client";
 
+import FinanceDataStatus from "@/components/dashboard/finance-data-status";
+
 import HistoryCsvExport from "@/components/dashboard/history-csv-export";
 
 import DashboardListItem from "@/components/dashboard/dashboard-list-item";
@@ -49,6 +51,7 @@ export default function LoansHistoryPageClient() {
     loanItems: convertedLoanItems,
     displayCurrency,
     isLoanConversionReady: isCurrencyConversionReady,
+    exchangeRateError, isExchangeRateLoading, refreshExchangeRate,
   } = useConvertedFinanceItems();
 
   const sortedLoanItems = sortLoanHistoryItems(loanItems);
@@ -180,6 +183,8 @@ export default function LoansHistoryPageClient() {
           </HistoryControls>
         }
       >
+        {!isCurrencyConversionReady && <FinanceDataStatus label="Currency conversion" isLoading={isExchangeRateLoading} error={exchangeRateError}
+          waitingForConversion onRetry={refreshExchangeRate} />}
         <HistorySummaryGrid
           items={[
             {

@@ -57,6 +57,7 @@ export default function IncomePageClient() {
     incomeItems: convertedIncomeItems,
     exchangeRateError,
     isIncomeConversionReady: isCurrencyConversionReady,
+    isExchangeRateLoading, refreshExchangeRate,
   } = useConvertedFinanceItems();
 
   const hasCurrentMonthIncome = monthlyIncomeItems.length > 0;
@@ -137,19 +138,9 @@ export default function IncomePageClient() {
                 {!monthlyIncomeChartData.some((month) => (month.amount ?? 0) !== 0) && <p role="status" className="mt-3 text-sm text-slate-500">No income activity for this category in the applied month range.</p>}
               </>
             ) : (
-              <EmptyState
-                title={chartError ? "Chart data unavailable" : "Loading chart data"}
-                description={chartError ?? "Waiting for records and currency conversion."}
-                action={
-                  <Button
-                    type="button"
-                    onClick={() => setIsAddIncomeOpen(true)}
-                    className="h-11 rounded-2xl bg-emerald-600 px-5 font-semibold text-white hover:bg-emerald-700"
-                  >
-                    Add Income
-                  </Button>
-                }
-              />
+              <FinanceDataStatus label="Income chart" isLoading={isIncomeLoading || (!isCurrencyConversionReady && isExchangeRateLoading)}
+                error={chartError} waitingForConversion={!isCurrencyConversionReady}
+                onRetry={incomeError ? refreshIncome : exchangeRateError && !isCurrencyConversionReady ? refreshExchangeRate : undefined} />
             )}
           </ChartCard>
 
@@ -161,7 +152,7 @@ export default function IncomePageClient() {
               />
 
               {!isIncomeSummaryReady ? (
-                <FinanceDataStatus label="Income breakdown" isLoading={isIncomeLoading} error={incomeError ?? (!isCurrencyConversionReady ? exchangeRateError : null)} waitingForConversion={!isCurrencyConversionReady} onRetry={incomeError ? refreshIncome : undefined} />
+                <FinanceDataStatus label="Income breakdown" isLoading={isIncomeLoading} error={incomeError ?? (!isCurrencyConversionReady ? exchangeRateError : null)} waitingForConversion={!isCurrencyConversionReady} onRetry={incomeError ? refreshIncome : exchangeRateError && !isCurrencyConversionReady ? refreshExchangeRate : undefined} />
               ) : hasCurrentMonthIncome ? (
                 <div className="space-y-4">
                   {incomeSources.map((item) => (
@@ -213,7 +204,7 @@ export default function IncomePageClient() {
               </div>
 
               {isIncomeLoading || incomeError ? (
-                <FinanceDataStatus label="Income records" isLoading={isIncomeLoading} error={incomeError} onRetry={incomeError ? refreshIncome : undefined} />
+                <FinanceDataStatus label="Income records" isLoading={isIncomeLoading} error={incomeError} onRetry={incomeError ? refreshIncome : exchangeRateError && !isCurrencyConversionReady ? refreshExchangeRate : undefined} />
               ) : recentIncome.length > 0 ? (
                 <div className="space-y-4">
                   {recentIncome.map((item) => (

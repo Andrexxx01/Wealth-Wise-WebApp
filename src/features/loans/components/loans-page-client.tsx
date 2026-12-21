@@ -51,7 +51,7 @@ function formatLoanStatus(status: string) {
 }
 
 export default function LoansPageClient() {
-  const { refreshLoans } = useFinance();
+  const { refreshLoans, refreshLoanPayments } = useFinance();
   const chartRange = useChartMonthRange(LOAN_CATEGORY_OPTIONS);
   const { category: chartCategory, changeCategory: setChartCategory } = chartRange;
   const chartCategoryLabel = LOAN_CATEGORY_OPTIONS.find((option) => option.value === chartCategory)?.label ?? "All categories";
@@ -71,6 +71,7 @@ export default function LoansPageClient() {
   const {
     usdToIdrRate,
     exchangeRateError,
+    isExchangeRateLoading, refreshExchangeRate,
   } = useConvertedFinanceItems();
 
   const matchingLoanIds = new Set(loanItems.filter((loan) => loan.category === chartCategory).map((loan) => loan.id));
@@ -165,19 +166,8 @@ export default function LoansPageClient() {
                 {!loanPayoffChartData.some((month) => (month.amount ?? 0) !== 0) && <p role="status" className="mt-3 text-sm text-slate-500">No payments for this category in the applied month range.</p>}
               </>
             ) : (
-              <EmptyState
-                title="Chart data unavailable"
-                description={chartError ?? "Waiting for loan accounts, payment data, and complete currency rates for the selected payments. Reload the page if needed."}
-                action={
-                  <Button
-                    type="button"
-                    onClick={() => setIsAddLoanOpen(true)}
-                    className="h-11 rounded-2xl bg-emerald-600 px-5 font-semibold text-white hover:bg-emerald-700"
-                  >
-                    Add Loan
-                  </Button>
-                }
-              />
+              <FinanceDataStatus label="Payment chart" isLoading={isLoanLoading || isLoanPaymentLoading || (!chartFxReady && isExchangeRateLoading)} error={chartError} waitingForConversion={!chartFxReady}
+                onRetry={async () => { await Promise.all([...(loanError ? [refreshLoans()] : []), ...(loanPaymentError ? [refreshLoanPayments()] : []), ...(!chartFxReady && exchangeRateError ? [refreshExchangeRate()] : [])]); }} />
             )}
           </ChartCard>
 

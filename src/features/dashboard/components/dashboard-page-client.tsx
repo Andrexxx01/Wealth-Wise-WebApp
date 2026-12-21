@@ -57,14 +57,15 @@ export default function DashboardPageClient() {
     financialHealthScore,
     displayCurrency,
     isIncomeSummaryReady, isExpenseSummaryReady, isLoanSummaryReady, isCashFlowSummaryReady, isPortfolioValuationReady, isTotalInvestedReady,
+    isCurrencyConversionReady, exchangeRateError, refreshExchangeRate,
   } = useFinanceSummary();
 
   const { currentUser } = useCurrentUser();
 
   const isFinanceLoading = isIncomeLoading || isExpenseLoading || isLoanLoading || isInvestmentPortfolioV2Loading || isInvestmentTransactionsV2Loading;
-  const financeError = incomeError ?? expenseError ?? loanError ?? investmentPortfolioV2Error ?? investmentTransactionsV2Error;
+  const financeError = incomeError ?? expenseError ?? loanError ?? investmentPortfolioV2Error ?? investmentTransactionsV2Error ?? (!isCurrencyConversionReady ? exchangeRateError : null);
   const financeDataStatus = isFinanceLoading || financeError
-    ? <FinanceDataStatus label="Financial records" isLoading={isFinanceLoading} error={financeError} onRetry={retryFailedFinanceData} /> : null;
+    ? <FinanceDataStatus label="Financial records" isLoading={isFinanceLoading} error={financeError} onRetry={async () => { await Promise.all([retryFailedFinanceData(), ...(!isCurrencyConversionReady && exchangeRateError ? [refreshExchangeRate()] : [])]); }} /> : null;
 
   const hasInvestmentData =
     (investmentPortfolioV2?.summary.totalAssets ?? 0) > 0 ||

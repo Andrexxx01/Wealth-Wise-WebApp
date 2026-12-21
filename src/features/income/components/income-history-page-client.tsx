@@ -1,5 +1,7 @@
 "use client";
 
+import FinanceDataStatus from "@/components/dashboard/finance-data-status";
+
 import HistoryCsvExport from "@/components/dashboard/history-csv-export";
 
 import type { ChartHistorySeed } from "@/lib/finance-chart-history";
@@ -54,6 +56,7 @@ export default function IncomeHistoryPageClient({ initialChartFilters }: { initi
     incomeItems: convertedIncomeItems,
     displayCurrency,
     isIncomeConversionReady: isCurrencyConversionReady,
+    exchangeRateError, isExchangeRateLoading, refreshExchangeRate,
   } = useConvertedFinanceItems();
 
   const convertedIncomeById = new Map(
@@ -184,6 +187,8 @@ export default function IncomeHistoryPageClient({ initialChartFilters }: { initi
           </HistoryControls>
         }
       >
+        {!isCurrencyConversionReady && <FinanceDataStatus label="Currency conversion" isLoading={isExchangeRateLoading} error={exchangeRateError}
+          waitingForConversion onRetry={refreshExchangeRate} />}
         <HistorySummaryGrid
           items={[
             {

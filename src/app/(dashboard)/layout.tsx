@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import DashboardNavbar from "@/components/layout/dashboard-navbar";
 import CurrentUserProvider from "@/features/auth/components/current-user-provider";
+import ExchangeRateProvider from "@/features/currency/components/exchange-rate-provider";
 import FinanceProvider from "@/features/finance/components/finance-provider";
 import type { CurrentUser } from "@/types/current-user";
 
@@ -30,6 +31,7 @@ export default async function DashboardLayout({
 
   return (
     <CurrentUserProvider currentUser={currentUser}>
+      <ExchangeRateProvider>
       <FinanceProvider>
         <div className="min-h-screen bg-slate-50 text-slate-900">
           <DashboardNavbar
@@ -45,6 +47,7 @@ export default async function DashboardLayout({
           </main>
         </div>
       </FinanceProvider>
+      </ExchangeRateProvider>
     </CurrentUserProvider>
   );
 }

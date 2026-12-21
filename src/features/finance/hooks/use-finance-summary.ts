@@ -74,6 +74,7 @@ export function useFinanceSummary() {
     isIncomeConversionReady, isExpenseConversionReady, isLoanConversionReady,
     isExchangeRateLoading,
     exchangeRateError,
+    refreshExchangeRate,
   } = useConvertedFinanceItems();
 
   /*
@@ -649,6 +650,7 @@ export function useFinanceSummary() {
       isCurrencyConversionReady,
       isExchangeRateLoading,
       exchangeRateError,
+      refreshExchangeRate,
 
       /*
        * Compatibility names.
@@ -680,6 +682,7 @@ export function useFinanceSummary() {
     isIncomeConversionReady, isExpenseConversionReady, isLoanConversionReady,
     isExchangeRateLoading,
     exchangeRateError,
+    refreshExchangeRate,
 
     investmentPortfolioV2,
     investmentTransactionsV2,

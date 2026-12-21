@@ -58,6 +58,7 @@ export default function ExpensesPageClient() {
     exchangeRateError,
     displayCurrency,
     isExpenseConversionReady: isCurrencyConversionReady,
+    isExchangeRateLoading, refreshExchangeRate,
   } = useConvertedFinanceItems();
 
   const {
@@ -150,19 +151,9 @@ export default function ExpensesPageClient() {
                 {!monthlyExpenseChartData.some((month) => (month.amount ?? 0) !== 0) && <p role="status" className="mt-3 text-sm text-slate-500">No expense activity for this category in the applied month range.</p>}
               </>
             ) : (
-              <EmptyState
-                title={chartError ? "Chart data unavailable" : "Loading chart data"}
-                description={chartError ?? "Waiting for records and currency conversion."}
-                action={
-                  <Button
-                    type="button"
-                    onClick={() => setIsAddExpenseOpen(true)}
-                    className="h-11 rounded-2xl bg-emerald-600 px-5 font-semibold text-white hover:bg-emerald-700"
-                  >
-                    Add Expense
-                  </Button>
-                }
-              />
+              <FinanceDataStatus label="Expense chart" isLoading={isExpenseLoading || (!isCurrencyConversionReady && isExchangeRateLoading)}
+                error={chartError} waitingForConversion={!isCurrencyConversionReady}
+                onRetry={expenseError ? refreshExpenses : exchangeRateError && !isCurrencyConversionReady ? refreshExchangeRate : undefined} />
             )}
           </ChartCard>
 
@@ -174,7 +165,7 @@ export default function ExpensesPageClient() {
               />
 
               {!isExpenseSummaryReady ? (
-                <FinanceDataStatus label="Expense breakdown" isLoading={isExpenseLoading} error={expenseError ?? (!isCurrencyConversionReady ? exchangeRateError : null)} waitingForConversion={!isCurrencyConversionReady} onRetry={expenseError ? refreshExpenses : undefined} />
+                <FinanceDataStatus label="Expense breakdown" isLoading={isExpenseLoading} error={expenseError ?? (!isCurrencyConversionReady ? exchangeRateError : null)} waitingForConversion={!isCurrencyConversionReady} onRetry={expenseError ? refreshExpenses : exchangeRateError && !isCurrencyConversionReady ? refreshExchangeRate : undefined} />
               ) : expenseCategoryBreakdown.length > 0 ? (
                 <div className="space-y-4">
                   {expenseCategoryBreakdown.map((item) => (
@@ -230,7 +221,7 @@ export default function ExpensesPageClient() {
               </div>
 
               {isExpenseLoading || expenseError ? (
-                <FinanceDataStatus label="Expense records" isLoading={isExpenseLoading} error={expenseError} onRetry={expenseError ? refreshExpenses : undefined} />
+                <FinanceDataStatus label="Expense records" isLoading={isExpenseLoading} error={expenseError} onRetry={expenseError ? refreshExpenses : exchangeRateError && !isCurrencyConversionReady ? refreshExchangeRate : undefined} />
               ) : recentExpenses.length > 0 ? (
                 <div className="space-y-4">
                   {recentExpenses.map((item) => (

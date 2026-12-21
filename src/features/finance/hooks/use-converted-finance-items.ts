@@ -11,12 +11,15 @@ import { convertCurrency } from "@/lib/currency-conversion";
 export function useConvertedFinanceItems() {
   const { currentUser } = useCurrentUser();
 
-  const { incomeItems, expenseItems, loanItems } = useFinance();
+  const { incomeItems, expenseItems, loanItems, investmentPortfolioV2, isInvestmentPortfolioV2Loading, investmentPortfolioV2Error } = useFinance();
 
-  const { usdToIdrRate, isExchangeRateLoading, exchangeRateError } =
+  const { usdToIdrRate: sharedRate, isExchangeRateLoading, exchangeRateError, refreshExchangeRate } =
     useExchangeRate();
 
   const displayCurrency = currentUser.currency;
+  const portfolioRate = !isInvestmentPortfolioV2Loading && !investmentPortfolioV2Error && investmentPortfolioV2?.summary?.displayCurrency === displayCurrency
+    ? investmentPortfolioV2.meta.fxRates.rates.IDR : null;
+  const usdToIdrRate = typeof portfolioRate === "number" && Number.isFinite(portfolioRate) && portfolioRate > 0 ? portfolioRate : sharedRate;
 
   // =====================================================
   // DETERMINE WHETHER FX IS REQUIRED
@@ -133,6 +136,7 @@ export function useConvertedFinanceItems() {
     usdToIdrRate,
 
     needsExchangeRate,
+    refreshExchangeRate,
     isCurrencyConversionReady,
     hasValidRate, isIncomeConversionReady, isExpenseConversionReady, isLoanConversionReady,
 

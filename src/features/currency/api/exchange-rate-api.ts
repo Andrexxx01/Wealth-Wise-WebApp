@@ -13,7 +13,7 @@ export async function getExchangeRate(): Promise<ExchangeRateData> {
 
   const result: ExchangeRateResponse = await response.json();
 
-  if (!result.data.rate || result.data.rate <= 0) {
+  if (result?.data?.base !== "USD" || result?.data?.quote !== "IDR" || typeof result?.data?.rate !== "number" || !Number.isFinite(result.data.rate) || result.data.rate <= 0) {
     throw new Error("Invalid exchange rate.");
   }
 
