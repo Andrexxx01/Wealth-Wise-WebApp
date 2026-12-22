@@ -2,6 +2,8 @@
 
 import FinanceDataStatus from "@/components/dashboard/finance-data-status";
 
+import { useCurrentUser } from "@/features/auth/components/current-user-provider";
+import { hasMatchingInvestmentCurrency } from "@/lib/investment-currency-consistency";
 import Link from "next/link";
 
 import ChartCategoryFilter from "@/components/dashboard/chart-category-filter";
@@ -179,6 +181,7 @@ function getDeleteInvestmentAssetErrorMessage(error: unknown) {
 }
 
 export default function InvestmentsPageClient() {
+  const { currentUser } = useCurrentUser();
   const { refreshInvestmentPortfolioV2 } = useFinance();
   const chartRange = useChartMonthRange(INVESTMENT_CATEGORY_FILTER_OPTIONS);
   const { category: chartCategory, changeCategory: setChartCategory } = chartRange;
@@ -224,7 +227,7 @@ export default function InvestmentsPageClient() {
   const {
     investmentPortfolioV2,
     isInvestmentPortfolioV2Loading,
-    investmentPortfolioV2Error,
+    investmentPortfolioV2Error: portfolioRequestError,
 
     investmentTransactionsV2,
     isInvestmentTransactionsV2Loading,
@@ -242,9 +245,11 @@ export default function InvestmentsPageClient() {
   // PORTFOLIO SUMMARY
   // =====================================================
 
-  const portfolioSummary = investmentPortfolioV2?.summary ?? null;
+  const currencyMismatch = investmentPortfolioV2 !== null && !hasMatchingInvestmentCurrency(investmentPortfolioV2, currentUser.currency);
+  const investmentPortfolioV2Error = portfolioRequestError ?? (currencyMismatch ? "Portfolio currency differs from your account view. Use Reload account above to synchronise preferences." : null);
+  const portfolioSummary = currencyMismatch ? null : investmentPortfolioV2?.summary ?? null;
 
-  const portfolioAssets = investmentPortfolioV2?.data ?? [];
+  const portfolioAssets = currencyMismatch ? [] : investmentPortfolioV2?.data ?? [];
 
   const normalizedAssetSearch = assetSearchQuery.trim().toLowerCase();
 
@@ -329,14 +334,14 @@ export default function InvestmentsPageClient() {
     !investmentPortfolioV2Error &&
     portfolioSummary !== null;
 
-  const portfolioDisplayCurrency = portfolioSummary?.displayCurrency ?? "USD";
+  const portfolioDisplayCurrency = currentUser.currency;
 
   // =====================================================
   // PORTFOLIO ALLOCATION
   // =====================================================
 
   const investmentAllocation = buildInvestmentV2Allocation(
-    investmentPortfolioV2?.data ?? [],
+    portfolioAssets,
   );
 
   // =====================================================
@@ -479,6 +484,12 @@ export default function InvestmentsPageClient() {
             </div>
           }
         />
+
+        {currencyMismatch && <div role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-800">
+          <h2 className="font-semibold">Portfolio currency needs synchronisation</h2>
+          <p className="mt-2 text-sm">Portfolio values do not match your current display currency ({currentUser.currency}). Reload the page to apply your saved account preferences. Unsaved form changes will be lost.</p>
+          <Button type="button" variant="outline" className="mt-3" onClick={() => window.location.reload()}>Reload account</Button>
+        </div>}
 
         {/* =================================================
             PORTFOLIO SUMMARY
@@ -677,7 +688,7 @@ export default function InvestmentsPageClient() {
               />
 
               {!isPortfolioSummaryReady ? (
-                <FinanceDataStatus label="Portfolio allocation" isLoading={isInvestmentPortfolioV2Loading || portfolioSummary === null} error={investmentPortfolioV2Error} onRetry={investmentPortfolioV2Error ? refreshInvestmentPortfolioV2 : undefined} />
+                <FinanceDataStatus label="Portfolio allocation" isLoading={isInvestmentPortfolioV2Loading || portfolioSummary === null} error={investmentPortfolioV2Error} onRetry={!currencyMismatch && investmentPortfolioV2Error ? refreshInvestmentPortfolioV2 : undefined} />
               ) : investmentAllocation.length > 0 ? (
                 <div className="space-y-4">
                   {investmentAllocation.map((item) => (

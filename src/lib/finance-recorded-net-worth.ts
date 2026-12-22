@@ -1,3 +1,4 @@
+import { hasMatchingInvestmentCurrency } from "@/lib/investment-currency-consistency";
 import type { LoanPaymentItem } from "@/types/loan-payment";
 import { convertCurrencyWithUsdRates } from "@/lib/currency-conversion";
 import type { IncomeItem } from "@/types/income";
@@ -20,7 +21,7 @@ export function calculateRecordedNetWorth({
   portfolio: InvestmentValuationsResponse | null;
   displayCurrency: UserCurrency;
 }): { availableCash: number; netWorth: number } | null {
-  if (!portfolio || portfolio.summary.displayCurrency !== displayCurrency ||
+  if (!portfolio || !hasMatchingInvestmentCurrency(portfolio, displayCurrency) ||
       portfolio.summary.unvaluedAssets > 0) return null;
 
   const rates = portfolio.meta.fxRates.rates;

@@ -1,5 +1,6 @@
 "use client";
 
+import { hasMatchingInvestmentCurrency } from "@/lib/investment-currency-consistency";
 import { useMemo } from "react";
 
 import { useCurrentUser } from "@/features/auth/components/current-user-provider";
@@ -17,7 +18,7 @@ export function useConvertedFinanceItems() {
     useExchangeRate();
 
   const displayCurrency = currentUser.currency;
-  const portfolioRate = !isInvestmentPortfolioV2Loading && !investmentPortfolioV2Error && investmentPortfolioV2?.summary?.displayCurrency === displayCurrency
+  const portfolioRate = !isInvestmentPortfolioV2Loading && !investmentPortfolioV2Error && investmentPortfolioV2 !== null && hasMatchingInvestmentCurrency(investmentPortfolioV2, displayCurrency)
     ? investmentPortfolioV2.meta.fxRates.rates.IDR : null;
   const usdToIdrRate = typeof portfolioRate === "number" && Number.isFinite(portfolioRate) && portfolioRate > 0 ? portfolioRate : sharedRate;
 

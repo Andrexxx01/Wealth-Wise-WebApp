@@ -1,5 +1,6 @@
 "use client";
 
+import { hasMatchingInvestmentCurrency } from "@/lib/investment-currency-consistency";
 import { useMemo } from "react";
 
 import { useFinance } from "@/features/finance/components/finance-provider";
@@ -174,7 +175,7 @@ export function useFinanceSummary() {
       !isInvestmentPortfolioV2Loading &&
       !investmentPortfolioV2Error &&
       portfolioSummary !== null &&
-      portfolioSummary.displayCurrency === displayCurrency;
+      hasMatchingInvestmentCurrency(investmentPortfolioV2, displayCurrency);
 
     /*
      * COMPLETE berarti semua asset berhasil

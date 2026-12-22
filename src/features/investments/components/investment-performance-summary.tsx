@@ -1,5 +1,6 @@
 "use client";
 
+import { hasMatchingInvestmentCurrency } from "@/lib/investment-currency-consistency";
 import Link from "next/link";
 
 import SummaryCard from "@/components/dashboard/summary-card";
@@ -15,8 +16,8 @@ export default function InvestmentPerformanceSummary() {
     investmentPortfolioV2Error,
   } = useFinance();
 
-  const summary = investmentPortfolioV2?.summary ?? null;
-  const currencyMatches = summary?.displayCurrency === currentUser.currency;
+  const currencyMatches = hasMatchingInvestmentCurrency(investmentPortfolioV2, currentUser.currency);
+  const summary = currencyMatches ? investmentPortfolioV2?.summary ?? null : null;
   const cards = buildInvestmentPerformanceCards({
     summary,
     currency: currentUser.currency,
@@ -30,7 +31,9 @@ export default function InvestmentPerformanceSummary() {
     statusMessage = "Investment performance is currently unavailable.";
   } else if (isInvestmentPortfolioV2Loading) {
     statusMessage = "Loading investment performance…";
-  } else if (summary === null || !currencyMatches) {
+  } else if (investmentPortfolioV2 !== null && !currencyMatches) {
+    statusMessage = "Portfolio currency differs from your account view. Open Investments and use Reload account to synchronise preferences.";
+  } else if (summary === null) {
     statusMessage = "Waiting for investment values in your display currency.";
   } else if (summary.unvaluedAssets > 0) {
     statusMessage = `Partial valuation: ${summary.valuedAssets} of ${summary.totalAssets} assets valued. Gains and total return include available valuations.`;
