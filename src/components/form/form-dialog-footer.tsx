@@ -13,6 +13,7 @@ export default function FormDialogFooter({
         type="button"
         variant="outline"
         onClick={onCancel}
+        disabled={isSubmitting}
         className="h-12 rounded-2xl border-slate-300 px-6 font-semibold"
       >
         {cancelLabel}

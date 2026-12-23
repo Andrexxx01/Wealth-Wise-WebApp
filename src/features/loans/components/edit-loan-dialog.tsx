@@ -1,5 +1,7 @@
 "use client";
 
+import useFormSubmission from "@/hooks/use-form-submission";
+
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -24,11 +26,13 @@ export default function EditLoanDialog({
   loan,
   onUpdateLoan,
 }: EditLoanDialogProps) {
+  const submission = useFormSubmission();
   const {
     register,
     handleSubmit,
     reset,
     setError,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<CreateLoanFormValues>({
     resolver: zodResolver(createLoanSchema),
@@ -42,7 +46,16 @@ export default function EditLoanDialog({
   }, [loan, reset]);
 
   function handleCloseDialog() {
+    if (submission.isPending()) return;
+    submission.clearError();
     onOpenChange(false);
+  }
+
+  function handleDialogOpenChange(nextOpen: boolean) {
+    if (submission.isPending()) return;
+    submission.clearError();
+    clearErrors("root");
+    onOpenChange(nextOpen);
   }
 
   async function onSubmit(values: CreateLoanFormValues) {
@@ -55,28 +68,29 @@ export default function EditLoanDialog({
 
       onOpenChange(false);
     } catch (error) {
-      setError("root", { type: "server", message: error instanceof Error ? error.message : "Unable to update loan." });
+      setError("root.server", { type: "server", message: error instanceof Error ? error.message : "Unable to update loan." });
     }
   }
 
   return (
     <FormDialogShell
       open={open}
-      onOpenChange={onOpenChange}
+      isSubmitting={isSubmitting || submission.isSubmitting}
+      submissionError={errors.root?.server?.message ?? submission.error}
+      onOpenChange={handleDialogOpenChange}
       title="Edit Loan"
       description="Update your loan record details."
       formProps={{
-        onSubmit: handleSubmit(onSubmit),
+        onSubmit: (event) => submission.run(event, () => { clearErrors("root"); return handleSubmit(onSubmit)(event); }),
       }}
       footer={
         <FormDialogFooter
           submitLabel="Save Changes"
-          isSubmitting={isSubmitting}
+          isSubmitting={isSubmitting || submission.isSubmitting}
           onCancel={handleCloseDialog}
         />
       }
     >
-      {errors.root?.message && <p role="alert" className="mb-4 text-sm text-red-600">{errors.root.message}</p>}
       <p className="mb-4 text-sm text-slate-500">Loans with payment history keep their principal and currency. Change the balance by editing payments.</p>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <FormInput

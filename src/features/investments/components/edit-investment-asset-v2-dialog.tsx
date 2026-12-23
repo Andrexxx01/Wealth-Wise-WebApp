@@ -1,5 +1,7 @@
 "use client";
 
+import useFormSubmission from "@/hooks/use-form-submission";
+
 import { useEffect, useState } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -63,6 +65,7 @@ export default function EditInvestmentAssetV2Dialog({
   onOpenChange,
   asset,
 }: EditInvestmentAssetV2DialogProps) {
+  const submission = useFormSubmission();
   const { updateInvestmentAssetV2 } = useFinance();
 
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -101,12 +104,16 @@ export default function EditInvestmentAssetV2Dialog({
   // =====================================================
 
   function handleCloseDialog() {
+    if (submission.isPending()) return;
+    submission.clearError();
     setSubmitError(null);
 
     onOpenChange(false);
   }
 
   function handleDialogOpenChange(nextOpen: boolean) {
+    if (submission.isPending()) return;
+    submission.clearError();
     if (!nextOpen) {
       setSubmitError(null);
     }
@@ -174,17 +181,19 @@ export default function EditInvestmentAssetV2Dialog({
 
   return (
     <FormDialogShell
+      isSubmitting={submission.isSubmitting || form.formState.isSubmitting}
+      submissionError={submission.error}
       open={open}
       onOpenChange={handleDialogOpenChange}
       title="Edit Investment Asset"
       description="Update the editable metadata and descriptive information for this investment asset."
       formProps={{
-        onSubmit: form.handleSubmit(handleSubmit),
+        onSubmit: (event) => submission.run(event, () => form.handleSubmit(handleSubmit)(event)),
       }}
       footer={
         <FormDialogFooter
           submitLabel="Save Changes"
-          isSubmitting={form.formState.isSubmitting}
+          isSubmitting={submission.isSubmitting || form.formState.isSubmitting}
           onCancel={handleCloseDialog}
         />
       }

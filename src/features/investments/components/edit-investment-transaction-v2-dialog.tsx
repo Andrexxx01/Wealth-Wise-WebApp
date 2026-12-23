@@ -1,5 +1,7 @@
 "use client";
 
+import useFormSubmission from "@/hooks/use-form-submission";
+
 import {
   useEffect,
   useState,
@@ -179,6 +181,7 @@ export default function EditInvestmentTransactionV2Dialog({
   onOpenChange,
   transaction,
 }: EditInvestmentTransactionV2DialogProps) {
+  const submission = useFormSubmission();
   const {
     investmentPortfolioV2,
 
@@ -254,6 +257,8 @@ export default function EditInvestmentTransactionV2Dialog({
   // =====================================================
 
   function handleCloseDialog() {
+    if (submission.isPending()) return;
+    submission.clearError();
     setSubmitError(
       null,
     );
@@ -267,6 +272,8 @@ export default function EditInvestmentTransactionV2Dialog({
   function handleDialogOpenChange(
     nextOpen: boolean,
   ) {
+    if (submission.isPending()) return;
+    submission.clearError();
     if (
       !nextOpen
     ) {
@@ -345,6 +352,8 @@ export default function EditInvestmentTransactionV2Dialog({
 
   return (
     <FormDialogShell
+      isSubmitting={submission.isSubmitting || form.formState.isSubmitting}
+      submissionError={submission.error}
       open={
         open
       }
@@ -354,16 +363,13 @@ export default function EditInvestmentTransactionV2Dialog({
       title="Edit Investment Transaction"
       description="Update this transaction while keeping the investment history financially valid."
       formProps={{
-        onSubmit:
-          form.handleSubmit(
-            handleUpdateTransaction,
-          ),
+        onSubmit: (event) => submission.run(event, () => form.handleSubmit(handleUpdateTransaction)(event)),
       }}
       footer={
         <FormDialogFooter
           submitLabel="Save Changes"
           isSubmitting={
-            form.formState
+            submission.isSubmitting || form.formState
               .isSubmitting
           }
           onCancel={

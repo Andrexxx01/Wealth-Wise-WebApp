@@ -52,6 +52,8 @@ export type FormDialogShellProps = {
   children: ReactNode;
   footer: ReactNode;
   formProps?: FormHTMLAttributes<HTMLFormElement>;
+  isSubmitting?: boolean;
+  submissionError?: string | null;
 };
 
 export type FormDialogFooterProps = {

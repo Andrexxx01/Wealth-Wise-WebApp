@@ -1,5 +1,7 @@
 "use client";
 
+import useFormSubmission from "@/hooks/use-form-submission";
+
 import TemplateTools from "@/features/templates/template-tools";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -17,8 +19,11 @@ export default function AddExpenseDialog({
   onOpenChange,
   onCreateExpense,
 }: AddExpenseDialogProps) {
+  const submission = useFormSubmission();
   const {
     register,
+    setError,
+    clearErrors,
     getValues,
     handleSubmit,
     reset,
@@ -29,11 +34,15 @@ export default function AddExpenseDialog({
   });
 
   function handleCloseDialog() {
+    if (submission.isPending()) return;
+    submission.clearError();
     reset();
     onOpenChange(false);
   }
 
   function handleDialogOpenChange(nextOpen: boolean) {
+    if (submission.isPending()) return;
+    submission.clearError();
     if (!nextOpen) {
       reset();
     }
@@ -50,23 +59,25 @@ export default function AddExpenseDialog({
       reset();
       onOpenChange(false);
     } catch (error) {
-      console.error("Failed to create expense:", error);
+      setError("root.server", { type: "server", message: error instanceof Error ? error.message : "Unable to create expense. Please try again." });
     }
   }
 
   return (
     <FormDialogShell
       open={open}
+      isSubmitting={isSubmitting || submission.isSubmitting}
+      submissionError={errors.root?.server?.message ?? submission.error}
       onOpenChange={handleDialogOpenChange}
       title="Add Expense"
       description="Add a new expense record to keep your spending overview accurate."
       formProps={{
-        onSubmit: handleSubmit(onSubmit),
+        onSubmit: (event) => submission.run(event, () => { clearErrors("root"); return handleSubmit(onSubmit)(event); }),
       }}
       footer={
         <FormDialogFooter
           submitLabel="Add Expense"
-          isSubmitting={isSubmitting}
+          isSubmitting={isSubmitting || submission.isSubmitting}
           onCancel={handleCloseDialog}
         />
       }
@@ -74,7 +85,7 @@ export default function AddExpenseDialog({
       {open && <TemplateTools
         kind="EXPENSE"
         getValues={getValues}
-        disabled={isSubmitting}
+        disabled={isSubmitting || submission.isSubmitting}
         onApply={(template) => {
           if (template.kind === "EXPENSE") {
             reset({ ...getValues(), ...template.values });

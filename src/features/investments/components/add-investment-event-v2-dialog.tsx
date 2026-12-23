@@ -1,5 +1,7 @@
 "use client";
 
+import useFormSubmission from "@/hooks/use-form-submission";
+
 import { useEffect, useState } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -126,6 +128,7 @@ export default function AddInvestmentEventV2Dialog({
   onOpenChange,
   asset,
 }: AddInvestmentEventV2DialogProps) {
+  const submission = useFormSubmission();
   const { addInvestmentEventV2 } = useFinance();
 
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -166,6 +169,8 @@ export default function AddInvestmentEventV2Dialog({
   // =====================================================
 
   function handleCloseDialog() {
+    if (submission.isPending()) return;
+    submission.clearError();
     setSubmitError(null);
 
     reset(getDefaultFormValues(asset));
@@ -174,6 +179,8 @@ export default function AddInvestmentEventV2Dialog({
   }
 
   function handleDialogOpenChange(nextOpen: boolean) {
+    if (submission.isPending()) return;
+    submission.clearError();
     if (!nextOpen) {
       setSubmitError(null);
 
@@ -246,17 +253,19 @@ export default function AddInvestmentEventV2Dialog({
 
   return (
     <FormDialogShell
+      isSubmitting={submission.isSubmitting || form.formState.isSubmitting}
+      submissionError={submission.error}
       open={open}
       onOpenChange={handleDialogOpenChange}
       title="Record Investment Event"
       description="Record realized investment income or an investment lifecycle event."
       formProps={{
-        onSubmit: form.handleSubmit(handleSubmit),
+        onSubmit: (event) => submission.run(event, () => form.handleSubmit(handleSubmit)(event)),
       }}
       footer={
         <FormDialogFooter
           submitLabel="Record Event"
-          isSubmitting={form.formState.isSubmitting}
+          isSubmitting={submission.isSubmitting || form.formState.isSubmitting}
           onCancel={handleCloseDialog}
         />
       }

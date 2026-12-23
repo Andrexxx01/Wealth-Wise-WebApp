@@ -1,5 +1,7 @@
 "use client";
 
+import useFormSubmission from "@/hooks/use-form-submission";
+
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -19,8 +21,11 @@ export default function EditExpenseDialog({
   expense,
   onUpdateExpense,
 }: EditExpenseDialogProps) {
+  const submission = useFormSubmission();
   const {
     register,
+    setError,
+    clearErrors,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
@@ -36,7 +41,16 @@ export default function EditExpenseDialog({
   }, [expense, reset]);
 
   function handleCloseDialog() {
+    if (submission.isPending()) return;
+    submission.clearError();
     onOpenChange(false);
+  }
+
+  function handleDialogOpenChange(nextOpen: boolean) {
+    if (submission.isPending()) return;
+    submission.clearError();
+    clearErrors("root");
+    onOpenChange(nextOpen);
   }
 
   async function onSubmit(values: CreateExpenseFormValues) {
@@ -49,23 +63,25 @@ export default function EditExpenseDialog({
 
       onOpenChange(false);
     } catch (error) {
-      console.error("Failed to update expense:", error);
+      setError("root.server", { type: "server", message: error instanceof Error ? error.message : "Unable to update expense. Please try again." });
     }
   }
 
   return (
     <FormDialogShell
       open={open}
-      onOpenChange={onOpenChange}
+      isSubmitting={isSubmitting || submission.isSubmitting}
+      submissionError={errors.root?.server?.message ?? submission.error}
+      onOpenChange={handleDialogOpenChange}
       title="Edit Expense"
       description="Update your expense record details."
       formProps={{
-        onSubmit: handleSubmit(onSubmit),
+        onSubmit: (event) => submission.run(event, () => { clearErrors("root"); return handleSubmit(onSubmit)(event); }),
       }}
       footer={
         <FormDialogFooter
           submitLabel="Save Changes"
-          isSubmitting={isSubmitting}
+          isSubmitting={isSubmitting || submission.isSubmitting}
           onCancel={handleCloseDialog}
         />
       }

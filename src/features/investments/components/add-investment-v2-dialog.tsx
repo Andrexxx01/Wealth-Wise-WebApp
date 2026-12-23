@@ -1,5 +1,7 @@
 "use client";
 
+import useFormSubmission from "@/hooks/use-form-submission";
+
 import TemplateTools from "@/features/templates/template-tools";
 import { investmentTemplateError } from "@/features/templates/investment-template-schema";
 import { useEffect, useState } from "react";
@@ -47,6 +49,7 @@ export default function AddInvestmentV2Dialog({
   open,
   onOpenChange,
 }: AddInvestmentV2DialogProps) {
+  const submission = useFormSubmission();
   const {
     investmentPortfolioV2,
 
@@ -135,12 +138,16 @@ export default function AddInvestmentV2Dialog({
   }
 
   function handleCloseDialog() {
+    if (submission.isPending()) return;
+    submission.clearError();
     resetDialog();
 
     onOpenChange(false);
   }
 
   function handleDialogOpenChange(nextOpen: boolean) {
+    if (submission.isPending()) return;
+    submission.clearError();
     if (!nextOpen) {
       resetDialog();
     }
@@ -149,6 +156,8 @@ export default function AddInvestmentV2Dialog({
   }
 
   function handleModeChange(nextMode: InvestmentV2DialogMode) {
+    if (submission.isPending()) return;
+    submission.clearError();
     setSubmitError(null);
 
     setMode(nextMode);
@@ -237,9 +246,9 @@ export default function AddInvestmentV2Dialog({
 
   const isNewAssetMode = mode === "NEW_ASSET";
 
-  const isSubmitting = isNewAssetMode
+  const isSubmitting = submission.isSubmitting || (isNewAssetMode
     ? newAssetForm.formState.isSubmitting
-    : existingTransactionForm.formState.isSubmitting;
+    : existingTransactionForm.formState.isSubmitting);
 
   const handleActiveSubmit = isNewAssetMode
     ? newAssetForm.handleSubmit(handleCreateAsset)
@@ -252,11 +261,13 @@ export default function AddInvestmentV2Dialog({
   return (
     <FormDialogShell
       open={open}
+      isSubmitting={isSubmitting}
+      submissionError={submission.error}
       onOpenChange={handleDialogOpenChange}
       title="Add Investment"
       description="Create a new investment asset or record a transaction for an existing asset."
       formProps={{
-        onSubmit: handleActiveSubmit,
+        onSubmit: (event) => submission.run(event, () => handleActiveSubmit(event)),
       }}
       footer={
         <FormDialogFooter
