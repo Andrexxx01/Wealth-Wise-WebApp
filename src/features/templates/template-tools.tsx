@@ -1,5 +1,7 @@
 "use client";
 
+import useTemplateAction from "./use-template-action";
+
 import { useId, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -17,16 +19,18 @@ export default function TemplateTools({ kind, getValues, onApply, disabled }: Pr
   const id = useId();
   const { templates, loading, error, reload } = useTemplates();
   const [name, setName] = useState("");
-  const [saving, setSaving] = useState(false);
+  const actions = useTemplateAction();
+  const saving = actions.busy;
   const [message, setMessage] = useState("");
   async function save() {
+    if (disabled || actions.isPending()) return;
     setMessage("");
     const parsed = templateSchema.safeParse({ kind, name, values: getValues() });
     if (!parsed.success) {
       setMessage(parsed.error.issues[0]?.message ?? "Complete the transaction fields first.");
       return;
     }
-    setSaving(true);
+    if (!actions.begin()) return;
     try {
       await writeTemplate(parsed.data);
       setName("");
@@ -34,7 +38,7 @@ export default function TemplateTools({ kind, getValues, onApply, disabled }: Pr
       await reload();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to save template.");
-    } finally { setSaving(false); }
+    } finally { actions.finish(); }
   }
   return (
     <section className="mb-6 space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
@@ -43,6 +47,7 @@ export default function TemplateTools({ kind, getValues, onApply, disabled }: Pr
         <Link href="/templates" className="text-sm font-semibold text-emerald-600">Manage templates</Link>
       </div>
       <select id={id} value="" disabled={disabled || saving || loading} onChange={(event) => {
+        if (disabled || actions.isPending()) return;
         const template = templates.find((row) => row.id === event.target.value && row.kind === kind);
         if (template) { const problem = onApply(template); setMessage(problem || "Template applied. Choose a date and review before saving."); }
       }} className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-900">

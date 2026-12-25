@@ -1,5 +1,7 @@
 "use client";
 
+import useTemplateAction, { type TemplateAction } from "./use-template-action";
+
 import { templateMatchesSearch } from "./template-list-utils";
 import { useFinance } from "@/features/finance/components/finance-provider";
 import { templateCopyName } from "./template-list-utils";
@@ -23,8 +25,8 @@ const kindLinks = { INCOME: "/income", EXPENSE: "/expenses", LOAN: "/loans", INV
 const fieldClass = "mt-2 w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900";
 const panelClass = "rounded-[28px] border border-slate-200 bg-white p-6";
 
-function TemplateEditor({ kind, template, onSaved, onCancel, duplicate = false }: {
-  duplicate?: boolean; kind: Exclude<TemplateKind, "LOAN" | "INVESTMENT">; template?: Extract<FinanceTemplate, { kind: "INCOME" | "EXPENSE" }>; onSaved: () => Promise<void>; onCancel: () => void;
+function TemplateEditor({ kind, template, onSaved, onCancel, actions, duplicate = false }: {
+  actions: TemplateAction; duplicate?: boolean; kind: Exclude<TemplateKind, "LOAN" | "INVESTMENT">; template?: Extract<FinanceTemplate, { kind: "INCOME" | "EXPENSE" }>; onSaved: () => Promise<void>; onCancel: () => void;
 }) {
   const { currentUser } = useCurrentUser();
   const [name, setName] = useState(duplicate && template ? templateCopyName(template.name) : template?.name ?? "");
@@ -37,20 +39,21 @@ function TemplateEditor({ kind, template, onSaved, onCancel, duplicate = false }
     type: template?.kind === "EXPENSE" ? template.values.type : "ESSENTIAL",
     notes: template?.values.notes ?? "",
   });
-  const [busy, setBusy] = useState(false);
+  const { busy } = actions;
   const [message, setMessage] = useState("");
   function set(field: keyof typeof values, value: string) {
     setValues((previous) => ({ ...previous, [field]: value }));
   }
   async function save(event: FormEvent) {
     event.preventDefault();
+    if (actions.isPending()) return;
     const parsed = templateSchema.safeParse({ kind, name, values });
     if (!parsed.success) { setMessage(parsed.error.issues[0]?.message ?? "Invalid template."); return; }
-    setBusy(true);
+    if (!actions.begin()) return;
     setMessage("");
     try { await writeTemplate(parsed.data, duplicate ? undefined : template?.id); await onSaved(); }
     catch (error) { setMessage(error instanceof Error ? error.message : "Unable to save template."); }
-    finally { setBusy(false); }
+    finally { actions.finish(); }
   }
   const selects = [
     { field: "currency" as const, label: "Currency", options: CURRENCY_OPTIONS },
@@ -60,7 +63,7 @@ function TemplateEditor({ kind, template, onSaved, onCancel, duplicate = false }
       : [{ field: "type" as const, label: "Expense type", options: EXPENSE_TYPE_OPTIONS }]),
   ];
   return (
-    <form onSubmit={save} className={panelClass}>
+    <form onSubmit={save} aria-busy={busy} className={panelClass}>
       <h2 className="text-xl font-bold text-slate-900">{template && !duplicate ? "Edit" : "Create"} {kind === "INCOME" ? "Income" : "Expense"} template</h2>
       <p className="mt-2 text-sm text-slate-500">Choose the transaction date each time you use this template.</p>
       <fieldset disabled={busy} className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -73,7 +76,7 @@ function TemplateEditor({ kind, template, onSaved, onCancel, duplicate = false }
       {message && <p role="alert" className="mt-4 text-sm text-red-600">{message}</p>}
       <div className="mt-5 flex gap-3">
         <Button type="submit" disabled={busy}>{busy ? "Saving..." : "Save template"}</Button>
-        <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>Cancel</Button>
+        <Button type="button" variant="outline" disabled={busy} onClick={() => { if (!actions.isPending()) onCancel(); }}>Cancel</Button>
       </div>
     </form>
   );
@@ -88,7 +91,8 @@ export default function TemplatesPageClient() {
   const [kind, setKind] = useState<TemplateKind>("EXPENSE");
   const [editor, setEditor] = useState<FinanceTemplate | "new" | null>(null);
   const [page, setPage] = useState(1);
-  const [busy, setBusy] = useState(false);
+  const actions = useTemplateAction();
+  const { busy } = actions;
   const [message, setMessage] = useState("");
   const kindTemplates = templates.filter((row) => row.kind === kind);
   const filtered = kindTemplates.filter((row) => {
@@ -100,14 +104,16 @@ export default function TemplatesPageClient() {
   const pages = Math.max(1, Math.ceil(filtered.length / 6));
   const currentPage = Math.min(page, pages);
   function openEditor(row?: FinanceTemplate, copy = false) {
+    if (actions.isPending()) return;
     setEditor(row ?? "new");
     setDuplicate(copy);
     setEditorVersion((value) => value + 1);
     setMessage(copy ? "Review this copy and choose Save template to create it." : "");
   }
   async function remove(row: FinanceTemplate) {
-    if (!window.confirm(`Delete template "${row.name}"? Existing transactions will remain.`)) return;
-    setBusy(true); setMessage("");
+    if (actions.isPending() || !window.confirm(`Delete template "${row.name}"? Existing transactions will remain.`)) return;
+    if (!actions.begin()) return;
+    setMessage("");
     try {
       const response = await fetch(`/api/templates/${encodeURIComponent(row.id)}`, { method: "DELETE" });
       if (!response.ok) { const body = await response.json(); throw new Error(body.message ?? "Unable to delete template."); }
@@ -115,7 +121,7 @@ export default function TemplatesPageClient() {
       setMessage("Template deleted.");
       await reload();
     } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to delete template."); }
-    finally { setBusy(false); }
+    finally { actions.finish(); }
   }
   return (
     <div className="space-y-6">
@@ -124,7 +130,7 @@ export default function TemplatesPageClient() {
         <Button disabled={busy} onClick={() => openEditor()}>Create template</Button>
       </div>
       <div className="flex flex-wrap gap-3">
-        {(["EXPENSE", "INCOME", "LOAN", "INVESTMENT"] as const).map((value) => <Button key={value} variant={kind === value ? "default" : "outline"} disabled={busy} onClick={() => { setKind(value); setPage(1); setEditor(null); setMessage(""); }}>{kindLabels[value]}</Button>)}
+        {(["EXPENSE", "INCOME", "LOAN", "INVESTMENT"] as const).map((value) => <Button key={value} variant={kind === value ? "default" : "outline"} disabled={busy} onClick={() => { if (actions.isPending()) return; setKind(value); setPage(1); setEditor(null); setMessage(""); }}>{kindLabels[value]}</Button>)}
         <Link className="self-center text-sm font-semibold text-emerald-600" href={kindLinks[kind]}>Use templates in Add {kindLabels[kind]}</Link>
       </div>
       <div className="max-w-2xl">
@@ -136,10 +142,10 @@ export default function TemplatesPageClient() {
         {!loading && !error && <p role="status" className="mt-2 text-sm text-slate-500">{filtered.length} of {kindTemplates.length} templates</p>}
       </div>
       {editor && (kind === "INVESTMENT"
-        ? <InvestmentTemplateEditor key={editorVersion} duplicate={duplicate} template={editor !== "new" && editor.kind === "INVESTMENT" ? editor : undefined} onCancel={() => setEditor(null)} onSaved={async () => { setEditor(null); setMessage("Template saved."); await reload(); }} />
+        ? <InvestmentTemplateEditor key={editorVersion} actions={actions} duplicate={duplicate} template={editor !== "new" && editor.kind === "INVESTMENT" ? editor : undefined} onCancel={() => { if (!actions.isPending()) setEditor(null); }} onSaved={async () => { setEditor(null); setMessage("Template saved."); await reload(); }} />
         : kind === "LOAN"
-        ? <LoanTemplateEditor key={editorVersion} duplicate={duplicate} template={editor !== "new" && editor.kind === "LOAN" ? editor : undefined} onCancel={() => setEditor(null)} onSaved={async () => { setEditor(null); setMessage("Template saved."); await reload(); }} />
-        : <TemplateEditor key={editorVersion} duplicate={duplicate} kind={kind} template={editor !== "new" && editor.kind !== "LOAN" && editor.kind !== "INVESTMENT" ? editor : undefined} onCancel={() => setEditor(null)} onSaved={async () => { setEditor(null); setMessage("Template saved."); await reload(); }} />)}
+        ? <LoanTemplateEditor key={editorVersion} actions={actions} duplicate={duplicate} template={editor !== "new" && editor.kind === "LOAN" ? editor : undefined} onCancel={() => { if (!actions.isPending()) setEditor(null); }} onSaved={async () => { setEditor(null); setMessage("Template saved."); await reload(); }} />
+        : <TemplateEditor key={editorVersion} actions={actions} duplicate={duplicate} kind={kind} template={editor !== "new" && editor.kind !== "LOAN" && editor.kind !== "INVESTMENT" ? editor : undefined} onCancel={() => { if (!actions.isPending()) setEditor(null); }} onSaved={async () => { setEditor(null); setMessage("Template saved."); await reload(); }} />)}
       {message && <p role="status" className="text-sm text-slate-600">{message}</p>}
       {error && <p role="alert" className="text-red-600">{error} <button onClick={() => void reload()} className="underline">Retry</button></p>}
       {loading ? <p className="text-slate-500">Loading templates...</p> : !filtered.length && !error ? <p className={panelClass + " text-slate-600"}>{kindTemplates.length ? "No matching templates. Try a different search or clear the search." : "No " + kindLabels[kind] + " templates yet. Create one above or save it from the Add transaction form."}</p> : null}

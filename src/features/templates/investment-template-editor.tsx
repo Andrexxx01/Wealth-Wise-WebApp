@@ -1,5 +1,7 @@
 "use client";
 
+import type { TemplateAction } from "./use-template-action";
+
 import { templateCopyName } from "./template-list-utils";
 
 import { useState, type FormEvent } from "react";
@@ -26,8 +28,8 @@ export function InvestmentTemplateSummary({ template }: { template: InvestmentTe
   );
 }
 
-export default function InvestmentTemplateEditor({ template, onSaved, onCancel, duplicate = false }: {
-  duplicate?: boolean; template?: InvestmentTemplate; onSaved: () => Promise<void>; onCancel: () => void;
+export default function InvestmentTemplateEditor({ template, onSaved, onCancel, actions, duplicate = false }: {
+  actions: TemplateAction; duplicate?: boolean; template?: InvestmentTemplate; onSaved: () => Promise<void>; onCancel: () => void;
 }) {
   const { investmentPortfolioV2, isInvestmentPortfolioV2Loading, investmentPortfolioV2Error } = useFinance();
   const assets = investmentPortfolioV2?.data ?? [];
@@ -37,7 +39,7 @@ export default function InvestmentTemplateEditor({ template, onSaved, onCancel, 
     assetId: "", type: "BUY", quantity: "", grossAmount: "", feeAmount: "0",
     currencyCode: investmentPortfolioV2?.meta.displayCurrency ?? "USD", notes: "",
   });
-  const [busy, setBusy] = useState(false);
+  const { busy } = actions;
   const [error, setError] = useState("");
   const selected = available.find((row) => row.assetId === values.assetId);
   const types = selected?.positionKind === "PRINCIPAL"
@@ -49,18 +51,19 @@ export default function InvestmentTemplateEditor({ template, onSaved, onCancel, 
   }
   async function save(event: FormEvent) {
     event.preventDefault();
+    if (actions.isPending() || disabled) return;
     const parsed = templateSchema.safeParse({ kind: "INVESTMENT", name, values });
     if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Invalid template."); return; }
     if (parsed.data.kind !== "INVESTMENT") return;
     const problem = investmentTemplateError(parsed.data.values, assets);
     if (problem) { setError(problem); return; }
-    setBusy(true); setError("");
+    if (!actions.begin()) return; setError("");
     try { await writeTemplate(parsed.data, duplicate ? undefined : template?.id); await onSaved(); }
     catch (error) { setError(error instanceof Error ? error.message : "Unable to save template."); }
-    finally { setBusy(false); }
+    finally { actions.finish(); }
   }
   return (
-    <form onSubmit={save} className="rounded-[28px] border border-slate-200 bg-white p-6">
+    <form onSubmit={save} aria-busy={busy} className="rounded-[28px] border border-slate-200 bg-white p-6">
       <h2 className="text-xl font-bold text-slate-900">{template && !duplicate ? "Edit" : "Create"} Investment template</h2>
       <p className="mt-2 text-sm text-slate-500">Use an existing asset. Review the amount, quantity, and transaction date each time you apply it.</p>
       {isInvestmentPortfolioV2Loading && <p className="mt-3 text-sm text-slate-500">Loading assets...</p>}
@@ -89,7 +92,7 @@ export default function InvestmentTemplateEditor({ template, onSaved, onCancel, 
         <label className="text-sm font-semibold text-slate-900 sm:col-span-2">Notes<textarea maxLength={500} value={values.notes} onChange={(e) => set("notes", e.target.value)} className={fieldClass} /></label>
       </fieldset>
       {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
-      <div className="mt-5 flex gap-3"><Button type="submit" disabled={disabled}>{busy ? "Saving..." : "Save template"}</Button><Button type="button" variant="outline" disabled={busy} onClick={onCancel}>Cancel</Button></div>
+      <div className="mt-5 flex gap-3"><Button type="submit" disabled={disabled}>{busy ? "Saving..." : "Save template"}</Button><Button type="button" variant="outline" disabled={busy} onClick={() => { if (!actions.isPending()) onCancel(); }}>Cancel</Button></div>
     </form>
   );
 }
