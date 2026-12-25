@@ -17,7 +17,13 @@ function localToday() {
   const now = new Date();
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
-function PaymentForm({ payment, onClose }: { payment?: LoanPaymentItem; onClose: () => void }) {
+function PaymentForm({ payment, onClose, onBusyChange, actionBusy, isActionPending }: {
+  payment?: LoanPaymentItem;
+  onClose: () => void;
+  onBusyChange: (busy: boolean) => void;
+  actionBusy: boolean;
+  isActionPending: () => boolean;
+}) {
   const { loanItems, addLoanPayment, updateLoanPayment } = useFinance();
   const [loanId, setLoanId] = useState(payment?.loanId ?? "");
   const [values, setValues] = useState({
@@ -27,15 +33,16 @@ function PaymentForm({ payment, onClose }: { payment?: LoanPaymentItem; onClose:
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const flight = useRef(false), requestKey = useRef<string | null>(null);
+  const locked = busy || actionBusy;
   const loan = loanItems.find((item) => item.id === loanId);
   function set(field: keyof typeof values, value: string) { setValues((previous) => ({ ...previous, [field]: value })); }
   async function save(event: FormEvent) {
     event.preventDefault();
-    if (flight.current) return;
+    if (flight.current || isActionPending()) return;
     const parsed = loanPaymentSchema.safeParse(values);
     if (!loan) { setError("Select a loan."); return; }
     if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Invalid payment."); return; }
-    flight.current = true; setBusy(true); setError("");
+    flight.current = true; setBusy(true); onBusyChange(true); setError("");
     try {
       if (payment) await updateLoanPayment(loanId, payment.id, parsed.data);
       else {
@@ -44,13 +51,13 @@ function PaymentForm({ payment, onClose }: { payment?: LoanPaymentItem; onClose:
       }
       onClose();
     } catch (error) { setError(error instanceof Error ? error.message : "Unable to save payment."); }
-    finally { flight.current = false; setBusy(false); }
+    finally { flight.current = false; setBusy(false); onBusyChange(false); }
   }
   return (
-    <form onSubmit={save} className="rounded-[28px] border border-slate-200 bg-white p-6">
+    <form onSubmit={save} aria-busy={locked} className="rounded-[28px] border border-slate-200 bg-white p-6">
       <h2 className="text-xl font-bold text-slate-900">{payment ? "Edit" : "Record"} payment</h2>
       <p className="mt-2 text-sm text-slate-500">Record only payments not yet reflected in the current loan balance. Principal reduces the loan balance. Principal, interest, and fees reduce recorded cash. Do not record this same payment again in Expenses.</p>
-      <fieldset disabled={busy} className="mt-5 grid gap-4 sm:grid-cols-2">
+      <fieldset disabled={locked} className="mt-5 grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-semibold text-slate-900">Loan<select required disabled={!!payment} value={loanId} onChange={(e) => {
           const selected = loanItems.find((item) => item.id === e.target.value); setLoanId(e.target.value);
           if (selected) set("principalAmount", String(Math.min(selected.remainingBalance, selected.monthlyPayment)));
@@ -60,7 +67,7 @@ function PaymentForm({ payment, onClose }: { payment?: LoanPaymentItem; onClose:
         <label className="text-sm font-semibold text-slate-900 sm:col-span-2">Notes<textarea maxLength={200} value={values.notes} onChange={(e) => set("notes", e.target.value)} className={fieldClass} /></label>
       </fieldset>
       {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
-      <div className="mt-5 flex gap-3"><Button type="submit" disabled={busy}>{busy ? "Saving..." : "Save payment"}</Button><Button type="button" variant="outline" disabled={busy} onClick={onClose}>Cancel</Button></div>
+      <div className="mt-5 flex gap-3"><Button type="submit" disabled={locked}>{busy ? "Saving..." : "Save payment"}</Button><Button type="button" variant="outline" disabled={locked} onClick={() => { if (!flight.current && !isActionPending()) onClose(); }}>Cancel</Button></div>
     </form>
   );
 }
@@ -74,6 +81,16 @@ export default function LoanPaymentsPage({ initialChartFilters }: { initialChart
   const [dateTo, setDateTo] = useState(initialChartFilters?.dateTo ?? "");
   const loanById = new Map(loanItems.map((loan) => [loan.id, loan]));
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
+  const actionPending = useRef(false);
+  function handleBusyChange(nextBusy: boolean) {
+    actionPending.current = nextBusy;
+    setBusy(nextBusy);
+  }
+  function openEditor(nextEditor: LoanPaymentItem | "new") {
+    if (actionPending.current) return;
+    setEditor(nextEditor);
+    setError("");
+  }
   const rows = loanPaymentItems.filter((item) =>
     (filter === "ALL" || item.loanId === filter) &&
     (category === "ALL" || loanById.get(item.loanId)?.category === category) &&
@@ -83,19 +100,19 @@ export default function LoanPaymentsPage({ initialChartFilters }: { initialChart
   const pages = Math.max(1, Math.ceil(rows.length / 6)), currentPage = Math.min(page, pages);
   const unavailable = isLoanLoading || isLoanPaymentLoading || !!loanError || !!loanPaymentError;
   async function remove(payment: LoanPaymentItem) {
-    if (busy || !window.confirm("Delete this payment? Its principal amount will be restored to the loan balance and its cash deduction removed.")) return;
-    setBusy(true); setError("");
+    if (actionPending.current || !window.confirm("Delete this payment? Its principal amount will be restored to the loan balance and its cash deduction removed.")) return;
+    handleBusyChange(true); setError("");
     try { await deleteLoanPayment(payment.loanId, payment.id); if (editor !== "new" && editor?.id === payment.id) setEditor(null); }
     catch (error) { setError(error instanceof Error ? error.message : "Unable to delete payment."); }
-    finally { setBusy(false); }
+    finally { handleBusyChange(false); }
   }
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4"><div><h1 className="text-3xl font-black text-slate-900">Loan Payments</h1><p className="mt-2 text-slate-500">Actual dated payments. Earlier balance reductions are not converted into estimated payment history.</p></div><div className="flex gap-3"><Button variant="outline" asChild><Link href="/loans">Back to Loans</Link></Button><Button disabled={busy || unavailable || !loanItems.length} onClick={() => { setEditor("new"); setError(""); }}>Record Payment</Button></div></div>
+      <div className="flex flex-wrap items-center justify-between gap-4"><div><h1 className="text-3xl font-black text-slate-900">Loan Payments</h1><p className="mt-2 text-slate-500">Actual dated payments. Earlier balance reductions are not converted into estimated payment history.</p></div><div className="flex gap-3"><Button variant="outline" asChild><Link href="/loans">Back to Loans</Link></Button><Button disabled={busy || unavailable || !loanItems.length} onClick={() => openEditor("new")}>Record Payment</Button></div></div>
       <FinanceDataStatus label="Loans and payments" isLoading={isLoanLoading || isLoanPaymentLoading} error={loanError ?? loanPaymentError}
         onRetry={async () => { await Promise.all([...(loanError ? [refreshLoans()] : []), ...(loanPaymentError ? [refreshLoanPayments()] : [])]); }} />
       {error && <p role="alert" className="text-red-600">{error}</p>}
-      {editor && !unavailable && <PaymentForm key={editor === "new" ? "new" : editor.id} payment={editor === "new" ? undefined : editor} onClose={() => setEditor(null)} />}
+      {editor && !unavailable && <PaymentForm key={editor === "new" ? "new" : editor.id} payment={editor === "new" ? undefined : editor} onClose={() => setEditor(null)} onBusyChange={handleBusyChange} actionBusy={busy} isActionPending={() => actionPending.current} />}
       <label className="block max-w-xl text-sm font-semibold text-slate-900">Filter loan<select value={filter} onChange={(e) => { setFilter(e.target.value); setPage(1); }} className={fieldClass}><option value="ALL">All loans</option>{loanItems.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
       <div className="grid gap-4 sm:grid-cols-3">
         <label className="text-sm font-semibold text-slate-900">Category<select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} className={fieldClass}><option value="ALL">All categories</option>{LOAN_CATEGORY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
@@ -113,7 +130,7 @@ export default function LoanPaymentsPage({ initialChartFilters }: { initialChart
           <p className="mt-3 font-bold text-slate-900">{formatCurrency(Number(item.principalAmount) + Number(item.interestAmount) + Number(item.feeAmount), item.currency)}</p>
           <p className="mt-2 text-sm text-slate-500">Principal {formatCurrency(Number(item.principalAmount), item.currency)} · Interest {formatCurrency(Number(item.interestAmount), item.currency)} · Fees {formatCurrency(Number(item.feeAmount), item.currency)}</p>
           {item.notes && <p className="mt-2 break-words text-sm text-slate-600">{item.notes}</p>}
-          <div className="mt-5 flex gap-3"><Button variant="outline" disabled={busy || unavailable} onClick={() => setEditor(item)}>Edit</Button><Button variant="outline" disabled={busy || unavailable} onClick={() => void remove(item)}>Delete</Button></div>
+          <div className="mt-5 flex gap-3"><Button variant="outline" disabled={busy || unavailable} onClick={() => openEditor(item)}>Edit</Button><Button variant="outline" disabled={busy || unavailable} onClick={() => void remove(item)}>Delete</Button></div>
         </article>)}
       </div>
       {pages > 1 && <nav aria-label="Payment pages" className="flex items-center gap-4"><Button variant="outline" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Previous</Button><span className="text-slate-600">{currentPage} / {pages}</span><Button variant="outline" disabled={currentPage === pages} onClick={() => setPage(currentPage + 1)}>Next</Button></nav>}

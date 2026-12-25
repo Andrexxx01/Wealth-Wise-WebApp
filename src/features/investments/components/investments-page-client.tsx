@@ -11,7 +11,7 @@ import { convertCurrencyWithUsdRates } from "@/lib/currency-conversion";
 import { findFinanceMonthBucketIndex } from "@/lib/finance-period";
 import ChartMonthRangeControls from "@/components/dashboard/chart-month-range-controls";
 import useChartMonthRange from "@/hooks/use-chart-month-range";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { BarChartMock } from "@/components/dashboard/bar-chart-mock";
 import ChartCard from "@/components/dashboard/chart-card";
@@ -213,6 +213,8 @@ export default function InvestmentsPageClient() {
     string | null
   >(null);
 
+  const assetDeletePending = useRef(false);
+  const [isDeletingAsset, setIsDeletingAsset] = useState(false);
   const [assetActionError, setAssetActionError] = useState<string | null>(null);
 
   const [assetSearchQuery, setAssetSearchQuery] = useState("");
@@ -414,6 +416,7 @@ export default function InvestmentsPageClient() {
   }
 
   async function handleDeleteAsset(assetId: string, assetName: string) {
+    if (assetDeletePending.current) return;
     const confirmed = window.confirm(
       `Delete ${assetName} permanently?\n\n` +
         "This will delete the investment asset together with all of its transactions and events. This action cannot be undone.",
@@ -423,6 +426,8 @@ export default function InvestmentsPageClient() {
       return;
     }
 
+    assetDeletePending.current = true;
+    setIsDeletingAsset(true);
     try {
       setAssetActionError(null);
 
@@ -431,6 +436,9 @@ export default function InvestmentsPageClient() {
       console.error("Failed to delete investment asset:", error);
 
       setAssetActionError(getDeleteInvestmentAssetErrorMessage(error));
+    } finally {
+      assetDeletePending.current = false;
+      setIsDeletingAsset(false);
     }
   }
 
@@ -1619,6 +1627,7 @@ export default function InvestmentsPageClient() {
                           <Button
                             type="button"
                             variant="outline"
+                            disabled={isDeletingAsset}
                             onClick={() => {
                               void handleDeleteAsset(asset.assetId, assetTitle);
                             }}
@@ -1781,9 +1790,7 @@ export default function InvestmentsPageClient() {
 
                             handleOpenEditTransaction(transaction);
                           }}
-                          onDelete={() => {
-                            void handleDeleteTransaction(transaction);
-                          }}
+                          onDelete={() => handleDeleteTransaction(transaction)}
                           deleteConfirmMessage="Are you sure you want to delete this investment transaction? The transaction will only be deleted if the remaining investment history stays valid."
                         />
                       </DashboardListItem>

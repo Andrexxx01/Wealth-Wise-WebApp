@@ -577,9 +577,7 @@ export default function InvestmentsHistoryPageClient({ initialChartFilters }: { 
 
                         handleOpenEditTransaction(transaction);
                       }}
-                      onDelete={() => {
-                        void handleDeleteTransaction(transaction);
-                      }}
+                      onDelete={() => handleDeleteTransaction(transaction)}
                       deleteConfirmMessage="Are you sure you want to delete this investment transaction? The transaction will only be deleted if the remaining investment history stays valid."
                     />
                   </DashboardListItem>
