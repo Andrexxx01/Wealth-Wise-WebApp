@@ -24,7 +24,7 @@ export default function MonthlyCashFlowChart() {
   return (
     <ChartCard eyebrow="Monthly Comparison" title="Income vs Expense" badge={range.label}>
       <ChartMonthRangeControls range={range} />
-      <p className="mb-4 text-sm text-slate-500">This range applies to this chart only. Income and Expense records are shown in {displayCurrency}; loan payments have a separate chart on Loans.</p>
+      <p className="ww-chart-caption text-xs text-slate-500">Income and expenses · {displayCurrency} · Selected months only</p>
       {error || loading ? <FinanceDataStatus label="Cash flow chart" isLoading={isIncomeLoading || isExpenseLoading || (!conversionReady && isExchangeRateLoading)} error={error} waitingForConversion={!conversionReady} onRetry={retry} />
         : <GroupedBarChartMock historyTargets={[{ kind: "income", category: "ALL" }, { kind: "expenses", category: "ALL" }]} currency={displayCurrency} data={data} previousData={previousData} primaryLabel="Income" secondaryLabel="Expense" />}
       {!error && !loading && !data.some((item) => item.primaryValue > 0 || item.secondaryValue > 0) &&

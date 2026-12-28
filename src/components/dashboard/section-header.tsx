@@ -11,7 +11,7 @@ export default function SectionHeader({
   return (
     <section
       className={cn(
-        "flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between",
+        "ww-section-header flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between",
         className,
       )}
     >

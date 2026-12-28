@@ -1,0 +1,98 @@
+/* Authenticated application styles; landing page and public pricing stay separate. */
+[data-wealthwise-app] {
+  --ww-bg:#f4f7f5; --ww-panel:#fff; --ww-soft:#edf3ef; --ww-line:#dde6e0;
+  --ww-text:#19352b; --ww-muted:#64776d; --ww-accent:#087b55;
+  background:var(--ww-bg); color:var(--ww-text); font-size:14px; line-height:1.6;
+}
+.dark [data-wealthwise-app] {
+  --ww-bg:#0d1915; --ww-panel:#14251e; --ww-soft:#1b3026; --ww-line:#2b4336;
+  --ww-text:#edf5ef; --ww-muted:#a1b8a9; --ww-accent:#76dbac;
+}
+[data-wealthwise-app] .ww-app-main { max-width:1440px; padding:32px 36px 48px; }
+[data-wealthwise-app] :is(h1,h2,h3,h4,p,span,a,div) { min-width:0; }
+[data-wealthwise-app] :is(h1,h2,h3) { letter-spacing:-.025em; }
+[data-wealthwise-app] .text-slate-900 { color:var(--ww-text); }
+[data-wealthwise-app] .text-slate-500 { color:var(--ww-muted); }
+[data-wealthwise-app] .bg-white { background:var(--ww-panel); }
+[data-wealthwise-app] .bg-slate-50 { background:var(--ww-soft); }
+[data-wealthwise-app] :is(.border-slate-200,.border-slate-100) { border-color:var(--ww-line); }
+[data-wealthwise-app] [data-slot="card"] { padding-block:0; border:1px solid var(--ww-line); border-radius:18px; background:var(--ww-panel); box-shadow:0 2px 6px #0d241004; --tw-ring-shadow:0 0 #0000; }
+[data-wealthwise-app] [data-slot="card-content"] { padding:24px; }
+[data-wealthwise-app] .ww-summary-card [data-slot="card-content"] { padding:21px 23px; }
+[data-wealthwise-app] .ww-summary-card { position:relative; }
+[data-wealthwise-app] .ww-summary-card::before { content:""; position:absolute; left:0; top:22px; width:3px; height:24px; background:var(--ww-accent); border-radius:0 3px 3px 0; opacity:.65; }
+[data-wealthwise-app] .ww-summary-label { font-size:12px; font-weight:600; line-height:1.5; }
+[data-wealthwise-app] .ww-summary-value { font-size:clamp(21px,2.2vw,30px); line-height:1.25; font-weight:650; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; margin-top:13px; }
+[data-wealthwise-app] .ww-summary-helper { font-size:11px; line-height:1.65; margin-top:10px; max-width:42ch; }
+[data-wealthwise-app] .ww-section-header { padding-bottom:2px; gap:24px; }
+[data-wealthwise-app] .ww-section-header>div:first-child>span { background:transparent; padding:0; border:0; color:var(--ww-accent); font-size:10px; text-transform:uppercase; letter-spacing:.16em; border-radius:0; }
+[data-wealthwise-app] .ww-section-header h1 { font-size:30px; line-height:1.2; font-weight:650; }
+[data-wealthwise-app] .ww-section-header p { font-size:13px; line-height:1.8; color:var(--ww-muted); max-width:58ch; }
+[data-wealthwise-app] [data-slot="button"] { border-radius:9px; font-size:12px; font-weight:600; gap:7px; box-shadow:none; }
+[data-wealthwise-app] .ww-card-header { margin-bottom:20px; gap:12px; }
+[data-wealthwise-app] .ww-card-header h3 { font-size:19px; font-weight:650; margin-top:4px; line-height:1.3; }
+[data-wealthwise-app] .ww-card-header p { font-size:11px; }
+[data-wealthwise-app] .ww-list-item { border-radius:12px; padding:15px 16px; background:var(--ww-panel); border-color:var(--ww-line); }
+[data-wealthwise-app] .ww-list-row { gap:14px; align-items:center; }
+[data-wealthwise-app] .ww-list-copy { flex:1; overflow-wrap:anywhere; }
+[data-wealthwise-app] .ww-list-copy>p:first-child { font-size:13px; font-weight:600; line-height:1.55; }
+[data-wealthwise-app] .ww-list-copy>p+p { font-size:11px; line-height:1.6; }
+[data-wealthwise-app] .ww-list-amount { flex:0 1 auto; max-width:52%; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+[data-wealthwise-app] .ww-list-amount>p:first-child { font-size:13px; line-height:1.5; }
+[data-wealthwise-app] .ww-list-amount>p+p { font-size:10px; }
+[data-wealthwise-app] .ww-chart-card [data-slot="card-content"]>div:first-child h3 { font-size:20px; font-weight:650; margin-top:4px; }
+[data-wealthwise-app] .ww-chart-card [data-slot="card-content"]>div:first-child p { font-size:10px; text-transform:uppercase; letter-spacing:.1em; }
+[data-wealthwise-app] .ww-chart-card [data-slot="card-content"]>div:first-child>div+div { font-size:10px; padding:7px 10px; border-radius:7px; }
+[data-wealthwise-app] .ww-chart-caption { margin:0 0 12px; line-height:1.6; }
+.ww-range-controls { margin-bottom:15px; }
+.ww-range-controls [aria-label="Quick chart ranges"] { gap:6px; }
+.ww-range-controls [aria-label="Quick chart ranges"] button { font-size:10px; height:31px; padding-inline:10px; }
+.ww-range-controls [aria-pressed="true"] { background:#087b55; color:#fff; border-color:#087b55; }
+.ww-chart-disclosure { border-top:1px solid var(--ww-line,#dde6e0); margin-top:12px; }
+.ww-chart-disclosure>summary { display:flex; justify-content:space-between; align-items:center; gap:15px; padding:13px 0; font-size:12px; font-weight:600; cursor:pointer; list-style:none; color:var(--ww-text,inherit); }
+.ww-chart-disclosure>summary::after { content:"+"; color:var(--ww-accent,#087b55); font-size:17px; line-height:1; }
+.ww-chart-disclosure[open]>summary::after { content:"−"; }
+.ww-chart-disclosure>summary::-webkit-details-marker { display:none; }
+.ww-chart-disclosure>summary:focus-visible,.ww-chart-help>summary:focus-visible { outline:2px solid var(--ww-accent,#087b55); outline-offset:3px; }
+.ww-disclosure-body { padding:3px 0 15px; display:grid; gap:12px; }
+.ww-disclosure-body>section { margin-top:0; }
+.ww-disclosure-body label { font-size:11px; }
+.ww-disclosure-body input { font-size:12px; min-width:0; }
+.ww-disclosure-body>p { font-size:11px; line-height:1.7; }
+.ww-disclosure-body dl { grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
+.ww-disclosure-body :is(dt,dd) { font-size:11px; line-height:1.65; overflow-wrap:anywhere; }
+.ww-disclosure-body section>div { border-radius:10px; }
+.ww-chart-help { color:var(--ww-muted,#64776d); font-size:10px; margin:-5px 0 18px; }
+.ww-chart-help>summary { cursor:pointer; width:fit-content; }
+.ww-chart-help p { max-width:65ch; line-height:1.8; padding-top:7px; }
+[data-wealthwise-app] .ww-monthly-bars { padding:0; background:transparent; border-radius:0; }
+[data-wealthwise-app] .ww-monthly-bars>div:first-child p { font-size:11px; }
+[data-wealthwise-app] .ww-monthly-bars .ww-month-selection { font-size:11px; padding:10px 12px; min-height:0; margin-top:8px; }
+.ww-chart-scroll { padding-top:12px; background:repeating-linear-gradient(to top,transparent 0,transparent 57px,var(--ww-line,#dde6e0) 58px,transparent 59px); }
+.ww-chart-scroll button>span:last-child { font-size:10px; }
+[data-wealthwise-app] .ww-navbar { background:var(--ww-panel); border-color:var(--ww-line); }
+[data-wealthwise-app] .ww-navbar>div { max-width:1440px; gap:20px; padding:15px 36px; }
+[data-wealthwise-app] .ww-navbar nav a { font-size:12px; padding:9px 11px; border-radius:8px; white-space:nowrap; }
+[data-wealthwise-app] .ww-navbar nav a[aria-current="page"] { background:var(--ww-soft); color:var(--ww-accent); }
+[data-wealthwise-app] .ww-navbar p.font-black { font-weight:750; font-size:17px; }
+[data-wealthwise-app] .ww-overview>section[aria-label="Investment performance"]>div:first-child h2 { font-size:17px; font-weight:650; }
+[data-wealthwise-app] .ww-overview>section[aria-label="Investment performance"]>div:first-child p { font-size:11px; max-width:75ch; line-height:1.65; }
+[data-wealthwise-app] .ww-overview>section[aria-label="Investment performance"] a { font-size:12px; }
+@media(min-width:1280px) and (max-width:1439px) { [data-wealthwise-app] .ww-navbar>div { gap:12px; padding-inline:24px; } [data-wealthwise-app] .ww-navbar nav { gap:0; } [data-wealthwise-app] .ww-navbar nav a { padding-inline:8px; font-size:11px; } [data-wealthwise-app] .ww-navbar>div>div:last-child>div.text-right { display:none; } }
+@media(max-width:767px) {
+  [data-wealthwise-app] .ww-app-main { padding:24px 16px 36px; }
+  [data-wealthwise-app] .ww-navbar>div { padding:12px 16px; }
+  [data-wealthwise-app] .ww-section-header h1 { font-size:25px; }
+  [data-wealthwise-app] [data-slot="card-content"] { padding:18px; }
+  [data-wealthwise-app] .ww-summary-card [data-slot="card-content"] { padding:18px 20px; }
+  [data-wealthwise-app] .ww-overview-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  [data-wealthwise-app] .ww-summary-value { font-size:18px; }
+  [data-wealthwise-app] .ww-summary-helper { font-size:10px; }
+  [data-wealthwise-app] .ww-list-row { flex-direction:row; align-items:flex-start; gap:12px; }
+  [data-wealthwise-app] .ww-list-amount { text-align:right; max-width:48%; }
+  .ww-disclosure-body [aria-label="Chart month range"] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ww-disclosure-body input { width:100%; }
+}
+@media(max-width:380px) { [data-wealthwise-app] .ww-summary-value { font-size:16px; } [data-wealthwise-app] .ww-summary-card [data-slot="card-content"] { padding:15px; } [data-wealthwise-app] .ww-overview-metrics { gap:9px; } }
+
+@media(max-width:359px) { [data-wealthwise-app] .ww-overview-metrics { grid-template-columns:1fr; } }

@@ -8,7 +8,7 @@ import type useChartMonthRange from "@/hooks/use-chart-month-range";
 export default function ChartMonthRangeControls({ range }: { range: ReturnType<typeof useChartMonthRange> }) {
   const id = useId();
   return (
-    <div className="mb-5 space-y-3">
+    <div className="ww-range-controls mb-5 space-y-3">
       <div role="group" aria-label="Quick chart ranges" className="flex flex-wrap gap-2">
         {CHART_MONTH_PRESETS.map((preset) => (
           <Button key={preset.value} type="button"
@@ -19,7 +19,9 @@ export default function ChartMonthRangeControls({ range }: { range: ReturnType<t
           </Button>
         ))}
       </div>
-      <p className="text-xs text-slate-500">Quick ranges apply immediately and include the current month, which may be incomplete. Custom month changes require Apply.</p>
+      <details className="ww-chart-disclosure" open={range.error ? true : undefined}>
+      <summary>Custom dates & filter options</summary>
+      <div className="ww-disclosure-body">
       <div role="group" aria-label="Chart month range" className="flex flex-wrap items-end gap-3">
         <label className="text-sm font-semibold text-slate-900" htmlFor={id + "-start"}>From month
           <input id={id + "-start"} type="month" value={range.draft.start} onChange={(e) => range.change({ ...range.draft, start: e.target.value })} className="mt-2 block max-w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900" />
@@ -32,6 +34,8 @@ export default function ChartMonthRangeControls({ range }: { range: ReturnType<t
       </div>
       <p className="text-xs text-slate-500">Applied filters are remembered in this browser for your account and this page. Reset restores all categories and the last 6 months.</p>
       <p className="text-xs text-slate-500">Up to 120 months. Scroll the chart horizontally for longer ranges.</p>
+      <p className="text-xs text-slate-500">Quick ranges apply immediately. Custom month changes require Apply; the current month may be incomplete.</p>
+      </div></details>
       {range.error && <p role="alert" className="text-sm text-red-600">{range.error}</p>}
     </div>
   );

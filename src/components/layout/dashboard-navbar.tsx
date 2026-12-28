@@ -114,7 +114,7 @@ export default function DashboardNavbar({
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <header className="ww-navbar sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:px-8 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex items-center justify-between gap-4">
           <Link
@@ -160,7 +160,7 @@ export default function DashboardNavbar({
           </div>
         </div>
 
-        <nav className="hidden gap-2 xl:flex">
+        <nav aria-label="Main navigation" className="hidden gap-2 xl:flex">
           {dashboardLinks.map((link) => {
             const isActive = isActivePath(pathname, link.href);
 
@@ -168,6 +168,7 @@ export default function DashboardNavbar({
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={isActive ? "page" : undefined}
                 className={getDesktopLinkClassName(isActive)}
               >
                 {link.label}
@@ -187,6 +188,7 @@ export default function DashboardNavbar({
                     key={link.href}
                     href={link.href}
                     onClick={handleCloseMobileMenu}
+                    aria-current={isActive ? "page" : undefined}
                     className={getMobileLinkClassName(isActive)}
                   >
                     {link.label}
@@ -228,6 +230,7 @@ export default function DashboardNavbar({
                       key={link.href}
                       href={link.href}
                       onClick={handleCloseMobileMenu}
+                      aria-current={isActive ? "page" : undefined}
                       className={getMobileAccountLinkClassName(isActive)}
                     >
                       {link.label}

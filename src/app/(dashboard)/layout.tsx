@@ -1,3 +1,4 @@
+import "@/components/dashboard/dashboard-theme.css";
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
@@ -33,7 +34,7 @@ export default async function DashboardLayout({
     <CurrentUserProvider currentUser={currentUser}>
       <ExchangeRateProvider>
       <FinanceProvider>
-        <div className="min-h-screen bg-slate-50 text-slate-900">
+        <div data-wealthwise-app className="min-h-screen bg-slate-50 text-slate-900">
           <DashboardNavbar
             userName={currentUser.name}
             userEmail={currentUser.email}
@@ -42,7 +43,7 @@ export default async function DashboardLayout({
             subscriptionStatus={currentUser.subscriptionStatus}
           />
 
-          <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <main className="ww-app-main mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
             {children}
           </main>
         </div>

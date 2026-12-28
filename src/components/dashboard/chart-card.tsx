@@ -8,7 +8,7 @@ export default function ChartCard({
   children,
 }: ChartCardProps) {
   return (
-    <Card className="min-w-0 rounded-[32px] border-slate-200 bg-white shadow-none">
+    <Card className="ww-chart-card min-w-0 rounded-[32px] border-slate-200 bg-white shadow-none">
       <CardContent className="p-6">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>

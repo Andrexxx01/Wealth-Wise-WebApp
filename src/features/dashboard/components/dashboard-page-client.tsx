@@ -5,6 +5,7 @@ import FinanceDataStatus from "@/components/dashboard/finance-data-status";
 import { withSummaryReadiness } from "@/lib/finance-readiness";
 
 import Link from "next/link";
+import { ArrowDownLeft, ArrowUpRight, Wallet } from "lucide-react";
 import MonthlyCashFlowChart from "@/components/dashboard/monthly-cash-flow-chart";
 import DashboardCardHeader from "@/components/dashboard/dashboard-card-header";
 import DashboardListItem from "@/components/dashboard/dashboard-list-item";
@@ -95,14 +96,15 @@ export default function DashboardPageClient() {
   }), [isTotalInvestedReady && isPortfolioValuationReady, isIncomeSummaryReady, isExpenseSummaryReady]);
 
   return (
-    <div className="space-y-8">
+    <div className="ww-overview space-y-8">
       <SectionHeader
         eyebrow="Overview"
         title={`Welcome back, ${getFirstName(currentUser.name)}`}
-        description="Here's a quick view of your financial health, monthly cash flow, investment performance, and current debt position."
+        description="Your money, connected. A clearer view of today and what comes next."
+        action={<div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link href="/income"><ArrowDownLeft size={16} />Add income</Link></Button><Button asChild className="bg-emerald-600 text-white hover:bg-emerald-700"><Link href="/expenses"><ArrowUpRight size={16} />Add expense</Link></Button></div>}
       />
 
-      <section className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
+      <section className="ww-overview-metrics grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
         {summaryCards.map((card) => (
           <SummaryCard
             key={card.label}
@@ -118,25 +120,25 @@ export default function DashboardPageClient() {
 
       <InvestmentPerformanceSummary />
 
-      <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.3fr_0.7fr]">
+      <section className="ww-overview-chart-grid grid grid-cols-1 items-start gap-6 xl:grid-cols-[1.4fr_0.8fr]">
         <MonthlyCashFlowChart />
 
         <Card className="rounded-[32px] border-slate-200 bg-white shadow-none">
           <CardContent className="p-6">
             <DashboardCardHeader
-              eyebrow="Financial Health Score"
-              title={financialHealthScore.scoreLabel}
-              description={financialHealthScore.label}
+              eyebrow="This month"
+              title="Financial health"
             />
 
             {hasAnyFinanceData ? (
               <>
                 <div className={`rounded-[28px] p-6 ${financialHealthScore.isAvailable ? "bg-linear-to-r from-emerald-500 to-green-600 text-white" : "bg-slate-100 text-slate-700"}`}>
-                  <h3 className="text-5xl font-bold">
+                  <div className="mb-3 flex items-center justify-between gap-3"><span className="text-xs font-semibold">{financialHealthScore.label}</span><Wallet size={18} aria-hidden="true" /></div>
+                  <h3 className="text-4xl font-semibold">
                     {financialHealthScore.scoreLabel}
                   </h3>
 
-                  <p className="mt-3 text-sm text-inherit">
+                  <p className="mt-3 text-sm leading-6 text-inherit">
                     {financialHealthScore.summary}
                   </p>
                 </div>
@@ -196,7 +198,7 @@ export default function DashboardPageClient() {
         </Card>
       </section>
 
-      <section className="grid grid-cols-1 gap-6 xl:grid-cols-[0.8fr_1.2fr]">
+      <section className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[0.8fr_1.2fr]">
         <Card className="rounded-[32px] border-slate-200 bg-white shadow-none">
           <CardContent className="p-6">
             <DashboardCardHeader

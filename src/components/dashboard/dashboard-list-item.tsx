@@ -19,10 +19,10 @@ export default function DashboardListItem({
 }: DashboardListItemProps) {
   return (
     <div
-      className={cn("rounded-[28px] border border-slate-200 p-5", className)}
+      className={cn("ww-list-item min-w-0 rounded-[28px] border border-slate-200 p-5", className)}
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+      <div className="ww-list-row flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="ww-list-copy min-w-0">
           <p className="text-base font-semibold text-slate-900">{title}</p>
 
           {subtitle ? (
@@ -31,7 +31,7 @@ export default function DashboardListItem({
         </div>
 
         {(value || meta) && (
-          <div className="text-left sm:text-right">
+          <div className="ww-list-amount min-w-0 text-left sm:text-right">
             {value ? (
               <p
                 className={cn("text-base font-semibold", valueToneClass[tone])}

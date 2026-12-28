@@ -16,13 +16,13 @@ export default function SummaryCard({
   tone = "default",
 }: SummaryCardProps) {
   return (
-    <Card className="rounded-[28px] border-slate-200 bg-white shadow-none">
+    <Card className="ww-summary-card min-w-0 rounded-[28px] border-slate-200 bg-white shadow-none">
       <CardContent className="p-6">
-        <p className="text-sm font-medium text-slate-500">{label}</p>
+        <p className="ww-summary-label text-sm font-medium text-slate-500">{label}</p>
 
         <h2
           className={cn(
-            "mt-3 text-3xl font-bold tracking-tight",
+            "ww-summary-value mt-3 text-3xl font-bold tracking-tight",
             valueToneClass[tone],
           )}
         >
@@ -30,7 +30,7 @@ export default function SummaryCard({
         </h2>
 
         {helper ? (
-          <p className="mt-3 text-sm text-slate-500">{helper}</p>
+          <p className="ww-summary-helper mt-3 text-sm text-slate-500">{helper}</p>
         ) : null}
       </CardContent>
     </Card>
