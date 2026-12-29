@@ -6,7 +6,8 @@ import HistoryCsvExport from "@/components/dashboard/history-csv-export";
 
 import type { ChartHistorySeed } from "@/lib/finance-chart-history";
 
-import DashboardListItem from "@/components/dashboard/dashboard-list-item";
+import "@/components/dashboard/ledger-ui.css";
+import LedgerRecord from "@/components/dashboard/ledger-record";
 import HistoryFilterSelect from "@/components/dashboard/history-filter-select";
 import HistoryPageShell from "@/components/dashboard/history-page-shell";
 import RecordActionButtons from "@/components/dashboard/record-action-buttons";
@@ -122,7 +123,7 @@ export default function IncomeHistoryPageClient({ initialChartFilters }: { initi
       : 0;
 
   return (
-    <>
+    <div data-ledger-page>
       <HistoryPageShell
         onRetry={refreshIncome}
         isLoading={isIncomeLoading}
@@ -145,6 +146,9 @@ export default function IncomeHistoryPageClient({ initialChartFilters }: { initi
         emptyActionLabel="Add Income"
         toolbar={
           <HistoryControls
+            compact
+            hasActiveSort={hasActiveSort}
+            reportControl={<HistoryCsvExport reportFilters={{ ...filters, search: searchQuery, sort: sortValue }} kind="income" rows={visibleIncomeItems} disabled={isIncomeLoading || !!incomeError} />}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             searchPlaceholder="Search income by title, category, amount, or date..."
@@ -183,7 +187,7 @@ export default function IncomeHistoryPageClient({ initialChartFilters }: { initi
               onDateFromChange={(value) => setFilter("dateFrom", value)}
               onDateToChange={(value) => setFilter("dateTo", value)}
             />
-            <HistoryCsvExport reportFilters={{ ...filters, search: searchQuery, sort: sortValue }} kind="income" rows={visibleIncomeItems} disabled={isIncomeLoading || !!incomeError} />
+
           </HistoryControls>
         }
       >
@@ -214,23 +218,18 @@ export default function IncomeHistoryPageClient({ initialChartFilters }: { initi
         />
 
         {visibleIncomeItems.map((item) => (
-          <DashboardListItem
-            key={item.id}
-            title={item.title}
-            subtitle={`${formatIncomeCategory(
-              item.category,
-            )} • ${formatIncomeFrequency(item.frequency)}`}
-            value={formatCurrency(item.amount, item.currency)}
-            meta={formatDate(item.receivedAt)}
-            tone="positive"
-          >
-            <RecordActionButtons
+          <LedgerRecord
+            key={item.id} kind="income" title={item.title}
+            category={item.category} categoryLabel={formatIncomeCategory(item.category)}
+            detail={formatIncomeFrequency(item.frequency)}
+            value={formatCurrency(item.amount, item.currency)} date={formatDate(item.receivedAt)}
+            actions={<RecordActionButtons
               className="mt-4"
               onEdit={() => handleOpenEditIncome(item)}
               onDelete={() => deleteIncome(item.id)}
               deleteConfirmMessage="Are you sure you want to delete this income record?"
-            />
-          </DashboardListItem>
+            />}
+          />
         ))}
       </HistoryPageShell>
 
@@ -240,6 +239,6 @@ export default function IncomeHistoryPageClient({ initialChartFilters }: { initi
         income={selectedIncome}
         onUpdateIncome={updateIncome}
       />
-    </>
+    </div>
   );
 }

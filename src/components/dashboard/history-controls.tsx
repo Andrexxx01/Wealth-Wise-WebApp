@@ -1,5 +1,6 @@
 "use client";
 
+import { SlidersHorizontal, Download } from "lucide-react";
 import type { ReactNode } from "react";
 import HistoryClearAllButton from "@/components/dashboard/history-clear-all-button";
 import HistoryFilterPanel from "@/components/dashboard/history-filter-panel";
@@ -18,6 +19,9 @@ type HistoryControlsProps = {
   onClearAll: () => void;
   sortControl?: ReactNode;
   children: ReactNode;
+  compact?: boolean;
+  hasActiveSort?: boolean;
+  reportControl?: ReactNode;
 };
 
 export default function HistoryControls({
@@ -33,17 +37,32 @@ export default function HistoryControls({
   onClearAll,
   sortControl,
   children,
+  compact = false,
+  hasActiveSort = false,
+  reportControl,
 }: HistoryControlsProps) {
-  return (
-    <div className="space-y-4">
-      <HistorySearchInput
+  const searchControl = <HistorySearchInput
         value={searchQuery}
         onChange={onSearchChange}
         placeholder={searchPlaceholder}
         resultCount={resultCount}
         totalCount={totalCount}
         recordLabel={recordLabel}
-      />
+      />;
+  if (compact) return <div className="ww-ledger-toolbar">
+    {searchControl}
+    <div className="ww-ledger-tools">
+      <details className="ww-ledger-disclosure" open={hasActiveFilter || hasActiveSort ? true : undefined}>
+        <summary><SlidersHorizontal size={16} />Filters & sorting{(hasActiveFilter || hasActiveSort) && <span className="ww-ledger-active">Active</span>}</summary>
+        <div className="ww-ledger-filter-body"><HistoryFilterPanel hasActiveFilter={hasActiveFilter} onResetFilters={onResetFilters}>{children}</HistoryFilterPanel>{sortControl}</div>
+      </details>
+      {reportControl && <details className="ww-ledger-disclosure"><summary><Download size={16} />Export & PDF report</summary><div className="ww-ledger-report-body">{reportControl}</div></details>}
+    </div>
+    <HistoryClearAllButton isVisible={showClearAllButton} onClearAll={onClearAll} />
+  </div>;
+  return (
+    <div className="space-y-4">
+      {searchControl}
 
       <HistoryFilterPanel
         hasActiveFilter={hasActiveFilter}

@@ -1,5 +1,9 @@
 "use client";
 
+import "@/components/dashboard/ledger-ui.css";
+import LedgerRecord from "@/components/dashboard/ledger-record";
+import { History, Plus } from "lucide-react";
+
 import FinanceDataStatus from "@/components/dashboard/finance-data-status";
 
 import { withSummaryReadiness } from "@/lib/finance-readiness";
@@ -105,24 +109,24 @@ export default function ExpensesPageClient() {
 
   return (
     <>
-      <div className="space-y-8">
+      <div data-ledger-page className="space-y-8">
         <SectionHeader
           eyebrow="Expense Overview"
           title="Keep your spending under control"
-          description="Track daily expenses, understand where your money goes, and build a clearer picture of your financial habits over time."
+          description="A little less guesswork. See your spending clearly, one record at a time."
           action={
             <div className="flex flex-wrap gap-3">
               <Button asChild variant="outline" className="h-12 rounded-2xl border-slate-300 bg-white px-6 font-semibold text-slate-900 hover:bg-slate-100">
-                <Link href="/expenses/history">Expense History</Link>
+                <Link href="/expenses/history"><History size={15} />Expense History</Link>
               </Button>
               <Button type="button" onClick={() => setIsAddExpenseOpen(true)} className="h-12 rounded-2xl bg-emerald-600 px-6 font-semibold text-white hover:bg-emerald-700">
-                Add Expense
+                <Plus size={15} />Add Expense
               </Button>
             </div>
           }
         />
 
-        <section className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
+        <section className="ww-ledger-metrics grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
           {expenseSummaryCards.map((card) => (
             <SummaryCard
               key={card.label}
@@ -136,7 +140,7 @@ export default function ExpensesPageClient() {
 
         <BudgetSection />
 
-        <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.25fr_0.75fr]">
+        <section className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[1.4fr_0.8fr]">
           <ChartCard
             eyebrow="Monthly Expense Trend"
             title="Spending Over Time"
@@ -144,7 +148,7 @@ export default function ExpensesPageClient() {
           >
             <ChartMonthRangeControls range={chartRange} />
             <ChartCategoryFilter value={chartCategory} options={EXPENSE_CATEGORY_OPTIONS} onChange={setChartCategory} />
-            <p className="mb-4 text-sm text-slate-500">Showing {chartCategoryLabel} in the applied month range. Other page summaries use all categories for the current month.</p>
+            <p className="ww-ledger-chart-note mb-4 text-xs text-slate-500">Showing {chartCategoryLabel} in the applied month range. Other page summaries use all categories for the current month.</p>
             {hasExpenseChartData ? (
               <>
                 <BarChartMock historyTargets={[{ kind: "expenses", category: chartCategory }]} key={chartCategory} data={monthlyExpenseChartData} previousData={previousExpenseChartData} currency={displayCurrency} label={`Expense — ${chartCategoryLabel}`} />
@@ -192,7 +196,7 @@ export default function ExpensesPageClient() {
                       onClick={() => setIsAddExpenseOpen(true)}
                       className="h-11 rounded-2xl bg-emerald-600 px-5 font-semibold text-white hover:bg-emerald-700"
                     >
-                      Add Expense
+                      <Plus size={15} />Add Expense
                     </Button>
                   }
                 />
@@ -216,7 +220,7 @@ export default function ExpensesPageClient() {
                     variant="outline"
                     className="h-11 rounded-2xl border-slate-300 bg-white px-5 font-semibold text-slate-900 hover:bg-slate-100"
                   >
-                    <Link href="/expenses/history">Expense History</Link>
+                    <Link href="/expenses/history"><History size={15} />Expense History</Link>
                   </Button>
               </div>
 
@@ -225,12 +229,10 @@ export default function ExpensesPageClient() {
               ) : recentExpenses.length > 0 ? (
                 <div className="space-y-4">
                   {recentExpenses.map((item) => (
-                    <DashboardListItem
-                      key={item.id}
-                      title={item.title}
-                      subtitle={formatExpenseCategory(item.category)}
-                      value={formatCurrency(item.amount, item.currency)}
-                      meta={formatDate(item.spentAt)}
+                    <LedgerRecord
+                      key={item.id} kind="expense" title={item.title}
+                      category={item.category} categoryLabel={formatExpenseCategory(item.category)}
+                      value={formatCurrency(item.amount, item.currency)} date={formatDate(item.spentAt)}
                     />
                   ))}
                 </div>
@@ -244,7 +246,7 @@ export default function ExpensesPageClient() {
                       onClick={() => setIsAddExpenseOpen(true)}
                       className="h-11 rounded-2xl bg-emerald-600 px-5 font-semibold text-white hover:bg-emerald-700"
                     >
-                      Add Expense
+                      <Plus size={15} />Add Expense
                     </Button>
                   }
                 />

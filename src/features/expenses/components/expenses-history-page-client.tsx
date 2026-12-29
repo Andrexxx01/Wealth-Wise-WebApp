@@ -6,7 +6,8 @@ import HistoryCsvExport from "@/components/dashboard/history-csv-export";
 
 import type { ChartHistorySeed } from "@/lib/finance-chart-history";
 
-import DashboardListItem from "@/components/dashboard/dashboard-list-item";
+import "@/components/dashboard/ledger-ui.css";
+import LedgerRecord from "@/components/dashboard/ledger-record";
 import HistoryFilterSelect from "@/components/dashboard/history-filter-select";
 import HistoryPageShell from "@/components/dashboard/history-page-shell";
 import RecordActionButtons from "@/components/dashboard/record-action-buttons";
@@ -119,7 +120,7 @@ export default function ExpensesHistoryPageClient({ initialChartFilters }: { ini
       : 0;
 
   return (
-    <>
+    <div data-ledger-page>
       <HistoryPageShell
         onRetry={refreshExpenses}
         isLoading={isExpenseLoading}
@@ -142,6 +143,9 @@ export default function ExpensesHistoryPageClient({ initialChartFilters }: { ini
         emptyActionLabel="Add Expense"
         toolbar={
           <HistoryControls
+            compact
+            hasActiveSort={hasActiveSort}
+            reportControl={<HistoryCsvExport reportFilters={{ ...filters, search: searchQuery, sort: sortValue }} kind="expenses" rows={visibleExpenseItems} disabled={isExpenseLoading || !!expenseError} />}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             searchPlaceholder="Search expenses by title, category, amount, or date..."
@@ -180,7 +184,7 @@ export default function ExpensesHistoryPageClient({ initialChartFilters }: { ini
               onDateFromChange={(value) => setFilter("dateFrom", value)}
               onDateToChange={(value) => setFilter("dateTo", value)}
             />
-            <HistoryCsvExport reportFilters={{ ...filters, search: searchQuery, sort: sortValue }} kind="expenses" rows={visibleExpenseItems} disabled={isExpenseLoading || !!expenseError} />
+
           </HistoryControls>
         }
       >
@@ -211,22 +215,18 @@ export default function ExpensesHistoryPageClient({ initialChartFilters }: { ini
         />
 
         {visibleExpenseItems.map((item) => (
-          <DashboardListItem
-            key={item.id}
-            title={item.title}
-            subtitle={`${formatExpenseCategory(
-              item.category,
-            )} • ${formatExpenseType(item.type)}`}
-            value={formatCurrency(item.amount, item.currency)}
-            meta={formatDate(item.spentAt)}
-          >
-            <RecordActionButtons
+          <LedgerRecord
+            key={item.id} kind="expense" title={item.title}
+            category={item.category} categoryLabel={formatExpenseCategory(item.category)}
+            detail={formatExpenseType(item.type)}
+            value={formatCurrency(item.amount, item.currency)} date={formatDate(item.spentAt)}
+            actions={<RecordActionButtons
               className="mt-4"
               onEdit={() => handleOpenEditExpense(item)}
               onDelete={() => deleteExpense(item.id)}
               deleteConfirmMessage="Are you sure you want to delete this expense record?"
-            />
-          </DashboardListItem>
+            />}
+          />
         ))}
       </HistoryPageShell>
 
@@ -236,6 +236,6 @@ export default function ExpensesHistoryPageClient({ initialChartFilters }: { ini
         expense={selectedExpense}
         onUpdateExpense={updateExpense}
       />
-    </>
+    </div>
   );
 }

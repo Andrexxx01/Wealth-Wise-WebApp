@@ -1,0 +1,41 @@
+[data-ledger-page] { --ledger-radius:14px; }
+[data-ledger-page] .ww-section-header .h-12 { height:40px; padding-inline:17px; }
+[data-ledger-page] .ww-section-header h1 { font-size:29px; }
+[data-ledger-page] .ww-card-header { margin-bottom:16px; }
+[data-ledger-page] .ww-ledger-chart-note { max-width:65ch; font-size:11px; line-height:1.7; }
+[data-ledger-page] .ww-ledger-toolbar { display:grid; gap:14px; margin-top:25px; }
+[data-ledger-page] .ww-ledger-toolbar>div:first-child { border-radius:var(--ledger-radius); padding:18px; background:var(--ww-panel); border-color:var(--ww-line); }
+[data-ledger-page] .ww-ledger-toolbar input[type="search"] { height:43px; border-radius:9px; font-size:13px; }
+[data-ledger-page] .ww-ledger-toolbar label { font-size:12px; }
+[data-ledger-page] .ww-ledger-toolbar>div:first-child>div:last-child { font-size:11px; line-height:1.7; }
+[data-ledger-page] .ww-ledger-tools { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; gap:12px; }
+[data-ledger-page] .ww-ledger-disclosure { background:var(--ww-panel); border:1px solid var(--ww-line); border-radius:var(--ledger-radius); min-width:0; }
+[data-ledger-page] .ww-ledger-disclosure>summary { display:flex; align-items:center; gap:10px; padding:16px 18px; list-style:none; cursor:pointer; font-size:12px; font-weight:600; color:var(--ww-text); }
+[data-ledger-page] .ww-ledger-disclosure>summary::-webkit-details-marker { display:none; }
+[data-ledger-page] .ww-ledger-disclosure>summary::after { content:"+"; font-size:17px; margin-left:auto; color:var(--ww-accent); }
+[data-ledger-page] .ww-ledger-disclosure[open]>summary::after { content:"−"; }
+[data-ledger-page] .ww-ledger-disclosure>summary:focus-visible { outline:2px solid var(--ww-accent); outline-offset:3px; }
+[data-ledger-page] .ww-ledger-active { color:var(--ww-accent); background:var(--ww-soft); padding:2px 7px; font-size:9px; border-radius:4px; }
+[data-ledger-page] .ww-ledger-filter-body,[data-ledger-page] .ww-ledger-report-body { padding:0 18px 18px; display:grid; gap:15px; border-top:1px solid var(--ww-line); }
+[data-ledger-page] .ww-ledger-filter-body>div:first-child { padding:14px 0 0; border:0; border-radius:0; background:transparent; }
+[data-ledger-page] .ww-ledger-filter-body h3 { font-size:12px; }
+[data-ledger-page] .ww-ledger-filter-body :is(input,select) { width:100%; min-width:0; height:39px; font-size:12px; border-radius:8px; }
+[data-ledger-page] .ww-ledger-report-body>div { padding:14px 0 0; border:0; border-radius:0; background:transparent; }
+[data-ledger-page] .ww-ledger-report-body select { max-width:100%; width:100%; min-width:0; height:39px; font-size:11px; border-radius:8px; }
+[data-ledger-page] .ww-ledger-report-body p { font-size:11px; line-height:1.75; }
+[data-ledger-page] .ww-ledger-report-body button { height:36px; }
+[data-ledger-page] [data-slot="card-content"]>div.space-y-4>div.grid:first-child { gap:12px; margin-bottom:15px; }
+[data-ledger-page] [data-slot="card-content"]>div.space-y-4>div.grid:first-child>div { background:var(--ww-soft); border-color:var(--ww-line); border-radius:11px; padding:16px 18px; }
+[data-ledger-page] [data-slot="card-content"]>div.space-y-4>div.grid:first-child>div>p:first-child { font-size:10px; font-weight:600; letter-spacing:.07em; }
+[data-ledger-page] [data-slot="card-content"]>div.space-y-4>div.grid:first-child>div>p:nth-child(2) { font-size:23px; font-weight:650; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+[data-ledger-page] [data-slot="card-content"]>div.space-y-4>div.grid:first-child>div>p:nth-child(3) { font-size:11px; line-height:1.6; }
+@media(max-width:899px) { [data-ledger-page] .ww-ledger-tools { grid-template-columns:1fr; } }
+@media(max-width:600px) {
+ [data-ledger-page] .ww-section-header h1 { font-size:25px; }
+ [data-ledger-page] .ww-ledger-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+ [data-ledger-page] .ww-ledger-metrics .ww-summary-card [data-slot="card-content"] { padding:16px; }
+ [data-ledger-page] .ww-ledger-metrics .ww-summary-value { font-size:17px; }
+ [data-ledger-page] .ww-ledger-report-body .flex>div { min-width:0; width:100%; }
+ [data-ledger-page] .ww-ledger-filter-body>div:first-child>div:last-child { grid-template-columns:1fr; }
+}
+@media(max-width:359px) { [data-ledger-page] .ww-ledger-metrics { grid-template-columns:1fr; } }

@@ -1,0 +1,23 @@
+.row { display:grid; grid-template-columns:minmax(0,1fr) minmax(120px,auto); column-gap:22px; row-gap:10px; align-items:center; padding:18px 4px; border-bottom:1px solid var(--ww-line,#dde6e0); color:var(--ww-text,#19352b); }
+.row:last-child { border-bottom:0; }
+.identity { display:flex; align-items:center; gap:13px; min-width:0; }
+.icon { width:40px; height:40px; flex-shrink:0; border-radius:12px; display:grid; place-items:center; background:var(--ww-soft,#edf3ef); color:var(--ww-accent,#087b55); }
+.row[data-kind="expense"] .icon { background:#fff1df; color:#98601d; }
+.icon[data-category="TRANSPORT"],.icon[data-category="TRANSPORTATION"],.icon[data-category="EDUCATION"] { background:#e9f1fc; color:#426b9e; }
+.icon[data-category="SHOPPING"],.icon[data-category="FREELANCE"] { background:#f0eafa; color:#7a55a5; }
+.copy { min-width:0; }
+.copy h3 { font-size:14px; line-height:1.55; font-weight:600; letter-spacing:-.015em; margin:0; overflow-wrap:anywhere; }
+.metadata { display:flex; align-items:center; flex-wrap:wrap; gap:7px 10px; margin-top:6px; font-size:11px; color:var(--ww-muted,#64776d); }
+.badge { padding:2px 7px; border-radius:5px; background:var(--ww-soft,#edf3ef); font-size:10px; font-weight:600; line-height:1.65; }
+.amount { min-width:0; max-width:260px; text-align:right; font-variant-numeric:tabular-nums; }
+.amount strong { font-size:15px; font-weight:650; line-height:1.5; overflow-wrap:anywhere; }
+.row[data-kind="income"] .amount strong { color:var(--ww-accent,#087b55); }
+.amount time { display:block; font-size:11px; line-height:1.6; color:var(--ww-muted,#64776d); margin-top:5px; }
+.actions { grid-column:1/-1; display:flex; justify-content:flex-end; }
+.actions>div { margin-top:0; gap:8px; }
+.actions button { height:30px; padding-inline:12px; font-size:11px; }
+:global(.dark) .row[data-kind="expense"] .icon { background:#3b3022; color:#e8ba76; }
+:global(.dark) .icon[data-category="TRANSPORT"],:global(.dark) .icon[data-category="TRANSPORTATION"],:global(.dark) .icon[data-category="EDUCATION"] { background:#213546; color:#a6c9ed; }
+:global(.dark) .icon[data-category="SHOPPING"],:global(.dark) .icon[data-category="FREELANCE"] { background:#332744; color:#ceb4ed; }
+@media(min-width:900px) { .row:has(.actions) { grid-template-columns:minmax(0,1fr) minmax(120px,auto) 140px; }.row:has(.actions) .actions { grid-column:auto; align-self:center; } }
+@media(max-width:600px) { .row { column-gap:12px; padding-block:16px; grid-template-columns:minmax(0,1fr) minmax(94px,.65fr); }.identity { gap:9px; align-items:flex-start; }.icon { width:31px; height:31px; border-radius:9px; }.icon svg { width:16px; }.copy h3 { font-size:12px; }.metadata { font-size:10px; gap:5px; }.badge { font-size:9px; }.amount strong { font-size:12px; }.amount time { font-size:10px; }.actions { margin-top:0; }.actions button { height:29px; } }

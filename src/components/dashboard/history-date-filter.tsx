@@ -1,5 +1,7 @@
 "use client";
 
+import { useId } from "react";
+
 type HistoryDateFilterProps = {
   label: string;
   value: string;
@@ -11,11 +13,13 @@ export default function HistoryDateFilter({
   value,
   onChange,
 }: HistoryDateFilterProps) {
+  const id = useId();
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-bold text-slate-900">{label}</label>
+      <label htmlFor={id} className="block text-sm font-bold text-slate-900">{label}</label>
 
       <input
+        id={id}
         type="date"
         value={value}
         onChange={(event) => onChange(event.target.value)}

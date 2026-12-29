@@ -1,5 +1,9 @@
 "use client";
 
+import "@/components/dashboard/ledger-ui.css";
+import LedgerRecord from "@/components/dashboard/ledger-record";
+import { History, Plus } from "lucide-react";
+
 import FinanceDataStatus from "@/components/dashboard/finance-data-status";
 
 import { withSummaryReadiness } from "@/lib/finance-readiness";
@@ -94,24 +98,24 @@ export default function IncomePageClient() {
 
   return (
     <>
-      <div className="space-y-8">
+      <div data-ledger-page className="space-y-8">
         <SectionHeader
           eyebrow="Income Overview"
           title="Track your income clearly"
-          description="Monitor salary, freelance payments, consulting revenue, and other income sources in one place so your financial analysis stays accurate."
+          description="Your earnings, organized. Follow your income and keep every source in view."
           action={
             <div className="flex flex-wrap gap-3">
               <Button asChild variant="outline" className="h-12 rounded-2xl border-slate-300 bg-white px-6 font-semibold text-slate-900 hover:bg-slate-100">
-                <Link href="/income/history">Income History</Link>
+                <Link href="/income/history"><History size={15} />Income History</Link>
               </Button>
               <Button type="button" onClick={() => setIsAddIncomeOpen(true)} className="h-12 rounded-2xl bg-emerald-600 px-6 font-semibold text-white hover:bg-emerald-700">
-                Add Income
+                <Plus size={15} />Add Income
               </Button>
             </div>
           }
         />
 
-        <section className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
+        <section className="ww-ledger-metrics grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
           {incomeSummaryCards.map((card) => (
             <SummaryCard
               key={card.label}
@@ -123,7 +127,7 @@ export default function IncomePageClient() {
           ))}
         </section>
 
-        <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.25fr_0.75fr]">
+        <section className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[1.4fr_0.8fr]">
           <ChartCard
             eyebrow="Monthly Income Trend"
             title="Income Growth"
@@ -131,7 +135,7 @@ export default function IncomePageClient() {
           >
             <ChartMonthRangeControls range={chartRange} />
             <ChartCategoryFilter value={chartCategory} options={INCOME_CATEGORY_OPTIONS} onChange={setChartCategory} />
-            <p className="mb-4 text-sm text-slate-500">Showing {chartCategoryLabel} in the applied month range. Other page summaries use all categories for the current month.</p>
+            <p className="ww-ledger-chart-note mb-4 text-xs text-slate-500">Showing {chartCategoryLabel} in the applied month range. Other page summaries use all categories for the current month.</p>
             {hasIncomeChartData ? (
               <>
                 <BarChartMock historyTargets={[{ kind: "income", category: chartCategory }]} key={chartCategory} data={monthlyIncomeChartData} previousData={previousIncomeChartData} currency={displayCurrency} label={`Income — ${chartCategoryLabel}`} />
@@ -175,7 +179,7 @@ export default function IncomePageClient() {
                       onClick={() => setIsAddIncomeOpen(true)}
                       className="h-11 rounded-2xl bg-emerald-600 px-5 font-semibold text-white hover:bg-emerald-700"
                     >
-                      Add Income
+                      <Plus size={15} />Add Income
                     </Button>
                   }
                 />
@@ -199,7 +203,7 @@ export default function IncomePageClient() {
                     variant="outline"
                     className="h-11 rounded-2xl border-slate-300 bg-white px-5 font-semibold text-slate-900 hover:bg-slate-100"
                   >
-                    <Link href="/income/history">Income History</Link>
+                    <Link href="/income/history"><History size={15} />Income History</Link>
                   </Button>
               </div>
 
@@ -208,13 +212,11 @@ export default function IncomePageClient() {
               ) : recentIncome.length > 0 ? (
                 <div className="space-y-4">
                   {recentIncome.map((item) => (
-                    <DashboardListItem
-                      key={item.id}
-                      title={item.title}
-                      subtitle={formatEnumLabel(item.category)}
-                      value={formatCurrency(item.amount, item.currency)}
-                      meta={formatDate(item.receivedAt)}
-                      tone="positive"
+                    <LedgerRecord
+                      key={item.id} kind="income" title={item.title}
+                      category={item.category} categoryLabel={formatEnumLabel(item.category)}
+                      detail={formatIncomeFrequency(item.frequency)}
+                      value={formatCurrency(item.amount, item.currency)} date={formatDate(item.receivedAt)}
                     />
                   ))}
                 </div>
@@ -228,7 +230,7 @@ export default function IncomePageClient() {
                       onClick={() => setIsAddIncomeOpen(true)}
                       className="h-11 rounded-2xl bg-emerald-600 px-5 font-semibold text-white hover:bg-emerald-700"
                     >
-                      Add Income
+                      <Plus size={15} />Add Income
                     </Button>
                   }
                 />
