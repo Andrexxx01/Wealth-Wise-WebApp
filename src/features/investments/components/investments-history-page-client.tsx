@@ -6,7 +6,9 @@ import type { ChartHistorySeed } from "@/lib/finance-chart-history";
 
 import { useState } from "react";
 
-import DashboardListItem from "@/components/dashboard/dashboard-list-item";
+import "@/components/dashboard/ledger-ui.css";
+import "@/components/dashboard/investment-ui.css";
+import InvestmentTransactionRow from "@/components/dashboard/investment-transaction-row";
 import HistoryControls from "@/components/dashboard/history-controls";
 import HistoryDateRangeFilter from "@/components/dashboard/history-date-range-filter";
 import HistoryFilterSelect from "@/components/dashboard/history-filter-select";
@@ -383,7 +385,7 @@ export default function InvestmentsHistoryPageClient({ initialChartFilters }: { 
   // =====================================================
 
   return (
-    <>
+    <div data-ledger-page data-investment-page>
       <HistoryPageShell
         onRetry={refreshInvestmentTransactionsV2}
         isLoading={isInvestmentTransactionsV2Loading}
@@ -412,6 +414,9 @@ export default function InvestmentsHistoryPageClient({ initialChartFilters }: { 
         emptyActionLabel="Add Investment"
         toolbar={
           <HistoryControls
+            compact
+            hasActiveSort={hasActiveSort}
+            reportControl={<HistoryCsvExport reportFilters={{ ...filters, search: searchQuery, sort: sortValue }} kind="investments" rows={visibleInvestmentTransactions} disabled={isInvestmentTransactionsV2Loading || !!investmentTransactionsV2Error} />}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             searchPlaceholder="Search by asset, symbol, transaction type, category, currency, amount, or date..."
@@ -450,7 +455,6 @@ export default function InvestmentsHistoryPageClient({ initialChartFilters }: { 
               onDateFromChange={(value) => setFilter("dateFrom", value)}
               onDateToChange={(value) => setFilter("dateTo", value)}
             />
-            <HistoryCsvExport reportFilters={{ ...filters, search: searchQuery, sort: sortValue }} kind="investments" rows={visibleInvestmentTransactions} disabled={isInvestmentTransactionsV2Loading || !!investmentTransactionsV2Error} />
           </HistoryControls>
         }
       >
@@ -545,32 +549,18 @@ export default function InvestmentsHistoryPageClient({ initialChartFilters }: { 
 
                 const feeText =
                   transaction.feeAmount > 0
-                    ? `Fee ${formatInvestmentTransactionAmount(
+                    ? formatInvestmentTransactionAmount(
                         transaction.feeAmount,
                         transaction.currencyCode,
-                      )}`
+                      )
                     : "No fee";
 
-                const metaParts = [
-                  quantityText,
-
-                  feeText,
-
-                  formatDate(transaction.transactedAt),
-                ].filter((value): value is string => Boolean(value));
-
                 return (
-                  <DashboardListItem
-                    key={transaction.id}
-                    title={assetTitle}
-                    subtitle={`${transactionType} • ${categoryLabel}`}
-                    value={formatInvestmentTransactionAmount(
-                      transaction.grossAmount,
-                      transaction.currencyCode,
-                    )}
-                    meta={metaParts.join(" • ")}
-                  >
-                    <RecordActionButtons
+                  <InvestmentTransactionRow key={transaction.id} title={assetTitle}
+                    type={transaction.type} typeLabel={transactionType} categoryLabel={categoryLabel}
+                    value={formatInvestmentTransactionAmount(transaction.grossAmount, transaction.currencyCode)}
+                    date={formatDate(transaction.transactedAt)} quantity={quantityText} fee={feeText}
+                    actions={<RecordActionButtons
                       className="mt-4"
                       onEdit={() => {
                         setTransactionActionError(null);
@@ -579,8 +569,7 @@ export default function InvestmentsHistoryPageClient({ initialChartFilters }: { 
                       }}
                       onDelete={() => handleDeleteTransaction(transaction)}
                       deleteConfirmMessage="Are you sure you want to delete this investment transaction? The transaction will only be deleted if the remaining investment history stays valid."
-                    />
-                  </DashboardListItem>
+                    />} />
                 );
               },
             )}
@@ -597,6 +586,6 @@ export default function InvestmentsHistoryPageClient({ initialChartFilters }: { 
         onOpenChange={handleEditTransactionOpenChange}
         transaction={selectedTransaction}
       />
-    </>
+    </div>
   );
 }

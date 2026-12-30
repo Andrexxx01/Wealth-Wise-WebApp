@@ -1,5 +1,9 @@
 "use client";
 
+import "@/components/dashboard/investment-ui.css";
+import InvestmentTransactionRow from "@/components/dashboard/investment-transaction-row";
+import { ChartNoAxesCombined } from "lucide-react";
+
 import FinanceDataStatus from "@/components/dashboard/finance-data-status";
 
 import { useCurrentUser } from "@/features/auth/components/current-user-provider";
@@ -472,7 +476,7 @@ export default function InvestmentsPageClient() {
 
   return (
     <>
-      <div className="space-y-8">
+      <div data-investment-page className="space-y-8">
         {/* =================================================
             HEADER
         ================================================= */}
@@ -645,7 +649,7 @@ export default function InvestmentsPageClient() {
             CONTRIBUTIONS + ALLOCATION
         ================================================= */}
 
-        <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.25fr_0.75fr]">
+        <section className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[1.4fr_0.8fr]">
           <ChartCard
             eyebrow="Investment Activity"
             title="Investment Contributions"
@@ -1275,10 +1279,10 @@ export default function InvestmentsPageClient() {
                     return (
                       <div
                         key={asset.assetId}
-                        className="rounded-[28px] border border-slate-200 bg-slate-50 p-5"
+                        className="ww-asset-card rounded-[28px] border border-slate-200 bg-slate-50 p-5"
                       >
-                        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                          <div>
+                        <div className="ww-asset-heading flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                          <div className="ww-asset-identity"><span className="ww-asset-icon" aria-hidden="true"><ChartNoAxesCombined size={20} /></span><div>
                             <p className="text-base font-bold text-slate-900">
                               {assetTitle}
                             </p>
@@ -1286,14 +1290,14 @@ export default function InvestmentsPageClient() {
                             <p className="mt-1 text-sm font-medium text-slate-500">
                               {categoryLabel}
                             </p>
-                          </div>
+                          </div></div>
 
                           <span className={assetStatusClassName}>
                             {assetStatusLabel}
                           </span>
                         </div>
 
-                        <div className="mt-5 grid grid-cols-2 gap-3">
+                        <div className="ww-asset-metrics mt-5 grid grid-cols-2 gap-3">
                           <div className="rounded-2xl border border-slate-200 bg-white p-4">
                             <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
                               {asset.positionKind === "QUANTITY"
@@ -1367,6 +1371,7 @@ export default function InvestmentsPageClient() {
                           ) : null}
                         </div>
 
+                        {(isManualValuation || isNavValuation || isAutomaticMarketValuation || isDeposit) && <details className="ww-asset-details"><summary>Valuation & income details</summary><div>
                         {isManualValuation ? (
                           <div className="mt-4 rounded-[24px] border border-slate-200 bg-white p-4">
                             <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
@@ -1557,6 +1562,8 @@ export default function InvestmentsPageClient() {
                           </div>
                         ) : null}
 
+                        </div></details>}
+
                         {isMaturedDeposit ? (
                           <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
                             <p className="text-xs font-bold text-amber-800">
@@ -1597,7 +1604,7 @@ export default function InvestmentsPageClient() {
                             </p>
                           </div>
                         ) : null}
-                        <div className="mt-5 flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-4">
+                        <div className="ww-asset-actions mt-5 flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-4">
                           {canRecordInvestmentEvent ? (
                             <Button
                               type="button"
@@ -1759,31 +1766,19 @@ export default function InvestmentsPageClient() {
 
                     const feeText =
                       transaction.feeAmount > 0
-                        ? `Fee ${formatInvestmentTransactionAmount(
+                        ? formatInvestmentTransactionAmount(
                             transaction.feeAmount,
                             transaction.currencyCode,
-                          )}`
+                          )
                         : null;
 
-                    const subtitleParts = [
-                      transactionType,
-                      quantityText,
-                      formatDate(transaction.transactedAt),
-                      feeText,
-                    ].filter((value): value is string => Boolean(value));
-
                     return (
-                      <DashboardListItem
-                        key={transaction.id}
-                        title={assetTitle}
-                        subtitle={subtitleParts.join(" • ")}
-                        value={formatInvestmentTransactionAmount(
-                          transaction.grossAmount,
-                          transaction.currencyCode,
-                        )}
-                        className="border-none bg-slate-50 p-4"
-                      >
-                        <RecordActionButtons
+                      <InvestmentTransactionRow key={transaction.id} title={assetTitle}
+                        type={transaction.type} typeLabel={transactionType}
+                        categoryLabel={formatInvestmentV2Category(transaction.category)}
+                        value={formatInvestmentTransactionAmount(transaction.grossAmount, transaction.currencyCode)}
+                        date={formatDate(transaction.transactedAt)} quantity={quantityText} fee={feeText}
+                        actions={<RecordActionButtons
                           className="mt-4"
                           onEdit={() => {
                             setTransactionActionError(null);
@@ -1792,8 +1787,7 @@ export default function InvestmentsPageClient() {
                           }}
                           onDelete={() => handleDeleteTransaction(transaction)}
                           deleteConfirmMessage="Are you sure you want to delete this investment transaction? The transaction will only be deleted if the remaining investment history stays valid."
-                        />
-                      </DashboardListItem>
+                        />} />
                     );
                   })}
                 </div>
