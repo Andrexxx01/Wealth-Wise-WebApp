@@ -1,5 +1,7 @@
 "use client";
 
+import "@/components/dashboard/loan-ui.css";
+import LoanAccountCard from "@/components/dashboard/loan-account-card";
 import FinanceDataStatus from "@/components/dashboard/finance-data-status";
 
 import { withSummaryReadiness } from "@/lib/finance-readiness";
@@ -29,26 +31,8 @@ import {
 } from "@/lib/finance-calculations";
 import { buildMonthlyLoanPaymentChartData } from "@/lib/finance-charts";
 import { buildLoanSummaryCards } from "@/lib/finance-summary-cards";
-import { formatCurrency, formatDate, formatPercentage } from "@/lib/formatters";
+import { formatCurrency, formatDate } from "@/lib/formatters";
 import Link from "next/link";
-
-function formatLoanCategory(category: string) {
-  const categoryOption = LOAN_CATEGORY_OPTIONS.find(
-    (option) => option.value === category,
-  );
-
-  return categoryOption?.label ?? category;
-}
-
-function formatLoanStatus(status: string) {
-  const statusLabels: Record<string, string> = {
-    ACTIVE: "Active",
-    PAID_OFF: "Paid Off",
-    OVERDUE: "Overdue",
-  };
-
-  return statusLabels[status] ?? status;
-}
 
 export default function LoansPageClient() {
   const { refreshLoans, refreshLoanPayments } = useFinance();
@@ -120,7 +104,7 @@ export default function LoansPageClient() {
 
   return (
     <>
-      <div className="space-y-8">
+      <div data-loan-page className="space-y-8">
         <SectionHeader
           eyebrow="Loan Overview"
           title="Manage debt with more clarity"
@@ -150,7 +134,7 @@ export default function LoansPageClient() {
           ))}
         </section>
 
-        <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.25fr_0.75fr]">
+        <section className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[1.25fr_0.75fr]">
           <ChartCard
             eyebrow="Actual Payment History"
             title="Payments Over Time"
@@ -183,40 +167,7 @@ export default function LoansPageClient() {
               ) : loanAccounts.length > 0 ? (
                 <div className="space-y-4">
                   {loanAccounts.map((item) => (
-                    <DashboardListItem
-                      key={item.id}
-                      title={item.title}
-                      subtitle={formatLoanCategory(item.category)}
-                      value={formatCurrency(
-                        item.remainingBalance,
-                        item.currency,
-                      )}
-                      meta={`${formatCurrency(item.monthlyPayment, item.currency)}/mo`}
-                      className="border-none bg-slate-50 p-4"
-                    >
-                      <div>
-                        <div className="mb-2 flex items-center justify-between text-sm">
-                          <span className="text-slate-500">
-                            Payoff progress
-                          </span>
-
-                          <span className="font-semibold text-slate-900">
-                            {formatPercentage(item.progress)}
-                          </span>
-                        </div>
-
-                        <div className="h-3 rounded-full bg-slate-200">
-                          <div
-                            className="h-3 rounded-full bg-emerald-500"
-                            style={{ width: `${item.progress}%` }}
-                          />
-                        </div>
-
-                        <p className="mt-3 text-sm font-medium text-emerald-600">
-                          {formatLoanStatus(item.status)}
-                        </p>
-                      </div>
-                    </DashboardListItem>
+                    <LoanAccountCard key={item.id} loan={loanItems.find((loan) => loan.id === item.id)!} />
                   ))}
                 </div>
               ) : (

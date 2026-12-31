@@ -1,0 +1,22 @@
+.ww-loan-card,.ww-payment-card { min-width:0; border:1px solid var(--ww-line); background:var(--ww-panel); border-radius:16px; padding:20px; color:var(--ww-text); }
+.ww-loan-heading { display:flex; align-items:flex-start; gap:10px; }.ww-loan-heading>div { flex:1; min-width:0; }
+.ww-loan-heading h3,.ww-payment-heading h2 { font-size:15px; line-height:1.5; font-weight:650; overflow-wrap:anywhere; margin:0; }
+.ww-loan-heading p,.ww-payment-heading time { display:block; font-size:12px; color:var(--ww-muted); line-height:1.6; margin-top:4px; overflow-wrap:anywhere; }
+.ww-loan-icon { display:grid; place-items:center; width:34px; height:34px; flex-shrink:0; border-radius:9px; background:var(--ww-soft); color:var(--ww-accent); }
+.ww-loan-status { padding:4px 7px; border:1px solid var(--ww-line); border-radius:6px; font-size:11px; color:var(--ww-accent); white-space:nowrap; }
+.ww-loan-status[data-tone=danger] { color:#e5484d; }.ww-loan-status[data-tone=warning] { color:#b77912; }
+.dark .ww-loan-status[data-tone=danger] { color:#fda4af; }.dark .ww-loan-status[data-tone=warning] { color:#fcd34d; }
+.ww-loan-balance { display:grid; gap:5px; margin:20px 0; }.ww-loan-balance span { color:var(--ww-muted); font-size:12px; }.ww-loan-balance strong,.ww-payment-total { font-size:24px; font-weight:650; line-height:1.4; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.ww-loan-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:12px 0; }.ww-loan-metrics dt { font-size:12px; color:var(--ww-muted); }.ww-loan-metrics dd { font-size:13px; font-weight:600; margin-top:5px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.ww-loan-progress { display:flex; justify-content:space-between; gap:8px; margin-top:18px; font-size:12px; color:var(--ww-muted); }.ww-loan-progress strong { color:var(--ww-text); }
+.ww-loan-card progress { width:100%; height:7px; display:block; margin:9px 0 16px; border:0; border-radius:8px; overflow:hidden; background:var(--ww-soft); accent-color:var(--ww-accent); }.ww-loan-card progress::-webkit-progress-bar { background:var(--ww-soft); }.ww-loan-card progress::-webkit-progress-value { background:var(--ww-accent); border-radius:8px; }.ww-loan-card progress::-moz-progress-bar { background:var(--ww-accent); }
+.ww-loan-details { border-top:1px solid var(--ww-line); padding-top:12px; font-size:12px; }.ww-loan-details summary { cursor:pointer; color:var(--ww-muted); }.ww-loan-details p { font-size:12px; line-height:1.7; color:var(--ww-muted); margin-top:12px; overflow-wrap:anywhere; }
+.ww-loan-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:15px; }.ww-loan-actions button { height:33px; font-size:12px; }
+.ww-loan-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; }
+.ww-payment-heading { display:flex; gap:12px; align-items:flex-start; }.ww-payment-heading>div { min-width:0; }.ww-payment-total { display:block; margin:17px 0; }
+[data-loan-page] .ww-payment-editor { border:1px solid var(--ww-line); border-radius:16px; background:var(--ww-panel); padding:24px; }
+[data-loan-page] .ww-payment-editor>p { max-width:75ch; line-height:1.8; }
+[data-loan-page] .ww-payment-filters { display:grid; gap:16px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media(max-width:640px) { .ww-loan-grid { grid-template-columns:1fr; }.ww-loan-card,.ww-payment-card { padding:16px; }.ww-loan-heading { flex-wrap:wrap; }.ww-loan-status { margin-left:44px; }[data-loan-page] .ww-payment-filters { grid-template-columns:1fr; }.ww-loan-balance strong,.ww-payment-total { font-size:21px; } }
+
+.ww-loan-due-note { display:block; margin-top:3px; font-size:11px; color:var(--ww-muted); font-weight:500; }

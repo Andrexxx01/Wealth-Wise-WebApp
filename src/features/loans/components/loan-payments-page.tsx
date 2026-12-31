@@ -1,4 +1,7 @@
 "use client";
+import "@/components/dashboard/ledger-ui.css";
+import "@/components/dashboard/loan-ui.css";
+import { Receipt } from "lucide-react";
 import FinanceDataStatus from "@/components/dashboard/finance-data-status";
 import HistoryCsvExport from "@/components/dashboard/history-csv-export";
 import type { ChartHistorySeed } from "@/lib/finance-chart-history";
@@ -54,7 +57,7 @@ function PaymentForm({ payment, onClose, onBusyChange, actionBusy, isActionPendi
     finally { flight.current = false; setBusy(false); onBusyChange(false); }
   }
   return (
-    <form onSubmit={save} aria-busy={locked} className="rounded-[28px] border border-slate-200 bg-white p-6">
+    <form onSubmit={save} aria-busy={locked} className="ww-payment-editor">
       <h2 className="text-xl font-bold text-slate-900">{payment ? "Edit" : "Record"} payment</h2>
       <p className="mt-2 text-sm text-slate-500">Record only payments not yet reflected in the current loan balance. Principal reduces the loan balance. Principal, interest, and fees reduce recorded cash. Do not record this same payment again in Expenses.</p>
       <fieldset disabled={locked} className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -107,30 +110,39 @@ export default function LoanPaymentsPage({ initialChartFilters }: { initialChart
     finally { handleBusyChange(false); }
   }
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4"><div><h1 className="text-3xl font-black text-slate-900">Loan Payments</h1><p className="mt-2 text-slate-500">Actual dated payments. Earlier balance reductions are not converted into estimated payment history.</p></div><div className="flex gap-3"><Button variant="outline" asChild><Link href="/loans">Back to Loans</Link></Button><Button disabled={busy || unavailable || !loanItems.length} onClick={() => openEditor("new")}>Record Payment</Button></div></div>
+    <div data-ledger-page data-loan-page className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4"><div><h1 className="text-3xl font-black text-slate-900">Loan Payments</h1><p className="mt-2 text-slate-500">Actual dated payments. Earlier balance reductions are not converted into estimated payment history.</p></div><div className="flex flex-wrap gap-3"><Button variant="outline" asChild><Link href="/loans">Back to Loans</Link></Button><Button variant="outline" asChild><Link href="/loans/history">Loan History</Link></Button><Button disabled={busy || unavailable || !loanItems.length} onClick={() => openEditor("new")}>Record Payment</Button></div></div>
       <FinanceDataStatus label="Loans and payments" isLoading={isLoanLoading || isLoanPaymentLoading} error={loanError ?? loanPaymentError}
         onRetry={async () => { await Promise.all([...(loanError ? [refreshLoans()] : []), ...(loanPaymentError ? [refreshLoanPayments()] : [])]); }} />
       {error && <p role="alert" className="text-red-600">{error}</p>}
       {editor && !unavailable && <PaymentForm key={editor === "new" ? "new" : editor.id} payment={editor === "new" ? undefined : editor} onClose={() => setEditor(null)} onBusyChange={handleBusyChange} actionBusy={busy} isActionPending={() => actionPending.current} />}
-      <label className="block max-w-xl text-sm font-semibold text-slate-900">Filter loan<select value={filter} onChange={(e) => { setFilter(e.target.value); setPage(1); }} className={fieldClass}><option value="ALL">All loans</option>{loanItems.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <label className="text-sm font-semibold text-slate-900">Category<select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} className={fieldClass}><option value="ALL">All categories</option>{LOAN_CATEGORY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+      <div className="ww-ledger-tools">
+      <details className="ww-ledger-disclosure"><summary>Payment filters{(filter !== "ALL" || category !== "ALL" || dateFrom || dateTo) && <span className="ww-ledger-active">Active</span>}</summary><div className="ww-ledger-filter-body ww-payment-filters">
+      <label className="block max-w-xl text-sm font-semibold text-slate-900">Filter loan<select aria-label="Filter loan" value={filter} onChange={(e) => { setFilter(e.target.value); setPage(1); }} className={fieldClass}><option value="ALL">All loans</option>{loanItems.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
+      <div className="contents">
+        <label className="text-sm font-semibold text-slate-900">Category<select aria-label="Category" value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} className={fieldClass}><option value="ALL">All categories</option>{LOAN_CATEGORY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
         <label className="text-sm font-semibold text-slate-900">From payment date<input type="date" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(1); }} className={fieldClass} /></label>
         <label className="text-sm font-semibold text-slate-900">To payment date<input type="date" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(1); }} className={fieldClass} /></label>
       </div>
       <Button type="button" variant="outline" onClick={() => { setFilter("ALL"); setCategory("ALL"); setDateFrom(""); setDateTo(""); setPage(1); }}>Clear filters</Button>
+      </div></details>
+      <details className="ww-ledger-disclosure"><summary>Export & PDF report</summary><div className="ww-ledger-report-body">
       <HistoryCsvExport reportFilters={{ category, dateFrom, dateTo, loan: filter === "ALL" ? "ALL" : loanById.get(filter)?.title ?? "Selected loan", sort: "NEWEST" }} kind="loan-payments" disabled={unavailable || busy} rows={rows.map((payment) => ({
         ...payment, loanTitle: loanById.get(payment.loanId)?.title ?? "Loan", category: loanById.get(payment.loanId)?.category ?? "",
       }))} />
+      </div></details></div>
+      <p role="status" className="text-sm text-slate-500">{unavailable ? "Waiting for loans and payments…" : `${rows.length} recorded payments · newest first`}</p>
       {!unavailable && !rows.length && <p className="rounded-2xl bg-white p-6 text-slate-600">No recorded payments for this selection.</p>}
-      <div className="grid gap-4 md:grid-cols-2">
-        {rows.slice((currentPage - 1) * 6, currentPage * 6).map((item) => <article key={item.id} className="rounded-[28px] border border-slate-200 bg-white p-6">
-          <h2 className="break-words text-lg font-bold text-slate-900">{loanItems.find((loan) => loan.id === item.loanId)?.title ?? "Loan"}</h2><p className="mt-2 text-sm text-slate-500">{item.paidAt}</p>
-          <p className="mt-3 font-bold text-slate-900">{formatCurrency(Number(item.principalAmount) + Number(item.interestAmount) + Number(item.feeAmount), item.currency)}</p>
-          <p className="mt-2 text-sm text-slate-500">Principal {formatCurrency(Number(item.principalAmount), item.currency)} · Interest {formatCurrency(Number(item.interestAmount), item.currency)} · Fees {formatCurrency(Number(item.feeAmount), item.currency)}</p>
-          {item.notes && <p className="mt-2 break-words text-sm text-slate-600">{item.notes}</p>}
-          <div className="mt-5 flex gap-3"><Button variant="outline" disabled={busy || unavailable} onClick={() => openEditor(item)}>Edit</Button><Button variant="outline" disabled={busy || unavailable} onClick={() => void remove(item)}>Delete</Button></div>
+      <div className="ww-loan-grid">
+        {rows.slice((currentPage - 1) * 6, currentPage * 6).map((item) => <article key={item.id} className="ww-payment-card">
+          <header className="ww-payment-heading"><span className="ww-loan-icon" aria-hidden="true"><Receipt size={19} /></span><div><h2>{loanById.get(item.loanId)?.title ?? "Loan"}</h2><time dateTime={item.paidAt}>{item.paidAt}</time></div></header>
+          <strong className="ww-payment-total">{formatCurrency(Number(item.principalAmount) + Number(item.interestAmount) + Number(item.feeAmount), item.currency)}</strong>
+          <details className="ww-loan-details"><summary>Payment breakdown & notes</summary><dl className="ww-loan-metrics">
+            <div><dt>Principal</dt><dd>{formatCurrency(Number(item.principalAmount), item.currency)}</dd></div>
+            <div><dt>Interest</dt><dd>{formatCurrency(Number(item.interestAmount), item.currency)}</dd></div>
+            <div><dt>Fees</dt><dd>{formatCurrency(Number(item.feeAmount), item.currency)}</dd></div>
+          </dl>{item.notes && <p>{item.notes}</p>}</details>
+          <div className="ww-loan-actions"><Button variant="outline" disabled={busy || unavailable} onClick={() => openEditor(item)}>Edit</Button><Button variant="outline" disabled={busy || unavailable} onClick={() => void remove(item)}>Delete</Button></div>
         </article>)}
       </div>
       {pages > 1 && <nav aria-label="Payment pages" className="flex items-center gap-4"><Button variant="outline" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Previous</Button><span className="text-slate-600">{currentPage} / {pages}</span><Button variant="outline" disabled={currentPage === pages} onClick={() => setPage(currentPage + 1)}>Next</Button></nav>}

@@ -4,7 +4,9 @@ import FinanceDataStatus from "@/components/dashboard/finance-data-status";
 
 import HistoryCsvExport from "@/components/dashboard/history-csv-export";
 
-import DashboardListItem from "@/components/dashboard/dashboard-list-item";
+import "@/components/dashboard/ledger-ui.css";
+import "@/components/dashboard/loan-ui.css";
+import LoanAccountCard from "@/components/dashboard/loan-account-card";
 import HistoryFilterSelect from "@/components/dashboard/history-filter-select";
 import HistoryPageShell from "@/components/dashboard/history-page-shell";
 import RecordActionButtons from "@/components/dashboard/record-action-buttons";
@@ -16,8 +18,7 @@ import useHistoryFilters from "@/hooks/use-history-filters";
 import useHistorySearch from "@/hooks/use-history-search";
 import { doesLoanMatchSearch } from "@/lib/finance-history-search";
 import { sortLoanHistoryItems } from "@/lib/finance-history-sorters";
-import { formatLoanCategory, formatLoanStatus } from "@/lib/finance-labels";
-import { formatCurrency, formatDate } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 import type { LoanItem } from "@/types/loan";
 import {
   doesLoanPassFilters,
@@ -116,7 +117,7 @@ export default function LoansHistoryPageClient() {
       : 0;
 
   return (
-    <>
+    <div data-ledger-page data-loan-page>
       <HistoryPageShell
         onRetry={refreshLoans}
         isLoading={isLoanLoading}
@@ -139,6 +140,9 @@ export default function LoansHistoryPageClient() {
         emptyActionLabel="Add Loan"
         toolbar={
           <HistoryControls
+            compact
+            hasActiveSort={hasActiveSort}
+            reportControl={<HistoryCsvExport reportFilters={{ ...filters, search: searchQuery, sort: sortValue }} kind="loans" rows={visibleLoanItems} disabled={isLoanLoading || !!loanError} />}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             searchPlaceholder="Search loans by title, lender, category, amount, or date..."
@@ -179,7 +183,6 @@ export default function LoansHistoryPageClient() {
               onDateFromChange={(value) => setFilter("dateFrom", value)}
               onDateToChange={(value) => setFilter("dateTo", value)}
             />
-            <HistoryCsvExport reportFilters={{ ...filters, search: searchQuery, sort: sortValue }} kind="loans" rows={visibleLoanItems} disabled={isLoanLoading || !!loanError} />
           </HistoryControls>
         }
       >
@@ -209,32 +212,17 @@ export default function LoansHistoryPageClient() {
           ]}
         />
 
-        {visibleLoanItems.map((item) => (
-          <DashboardListItem
-            key={item.id}
-            title={item.title}
-            subtitle={`${item.lenderName} • ${formatLoanCategory(
-              item.category,
-            )}`}
-            value={formatCurrency(item.remainingBalance, item.currency)}
-            meta={`Monthly ${formatCurrency(item.monthlyPayment, item.currency)} • ${
-              item.dueDate ? formatDate(item.dueDate) : "No due date"
-            }`}
-            tone={item.status === "PAID_OFF" ? "positive" : "default"}
-          >
-            <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm font-medium text-slate-500">
-                Status: {formatLoanStatus(item.status)}
-              </p>
-
+        <div className="ww-loan-grid">
+          {visibleLoanItems.map((item) => (
+            <LoanAccountCard key={item.id} loan={item} actions={
               <RecordActionButtons
                 onEdit={() => handleOpenEditLoan(item)}
                 onDelete={() => deleteLoan(item.id)}
                 deleteConfirmMessage="Delete this loan and all linked payments? Their recorded cash deductions will also be removed."
               />
-            </div>
-          </DashboardListItem>
-        ))}
+            } />
+          ))}
+        </div>
       </HistoryPageShell>
 
       <EditLoanDialog
@@ -243,6 +231,6 @@ export default function LoansHistoryPageClient() {
         loan={selectedLoan}
         onUpdateLoan={updateLoan}
       />
-    </>
+    </div>
   );
 }
