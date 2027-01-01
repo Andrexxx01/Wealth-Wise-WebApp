@@ -5,7 +5,8 @@ import FinanceDataStatus from "@/components/dashboard/finance-data-status";
 import { withSummaryReadiness } from "@/lib/finance-readiness";
 
 import Link from "next/link";
-import MonthlyCashFlowChart from "@/components/dashboard/monthly-cash-flow-chart";
+import "./analysis-ui.css";
+import AnalysisCashFlow from "./analysis-cash-flow";
 import DashboardCardHeader from "@/components/dashboard/dashboard-card-header";
 import DashboardListItem from "@/components/dashboard/dashboard-list-item";
 import EmptyState from "@/components/dashboard/empty-state";
@@ -25,13 +26,6 @@ import {
   type FinanceInsightTone,
 } from "@/lib/finance-analysis";
 import type { DashboardListItemTone } from "@/types/ui";
-
-function getInsightToneClass(tone: FinanceInsightTone) {
-  if (tone === "positive") return "bg-emerald-500";
-  if (tone === "warning") return "bg-amber-500";
-
-  return "bg-slate-400";
-}
 
 function getInsightToneLabel(tone: FinanceInsightTone) {
   if (tone === "positive") return "Positive";
@@ -139,31 +133,30 @@ export default function AnalysisPageClient() {
   });
 
   return (
-    <div className="space-y-8">
+    <div data-analysis-page className="space-y-8">
       <SectionHeader
         eyebrow="Financial Analysis"
-        title="Understand your financial health more clearly"
-        description="WealthWise turns your income, expenses, investments, and loans into a clearer financial story so you can make smarter decisions with more confidence."
+        title="Your money, in perspective"
+        description="Explore cash flow over your selected months, then review your current financial health and investment performance."
       />
 
       {hasAnyFinanceData && financeDataStatus}
 
+      <AnalysisCashFlow />
+
       <InvestmentPerformanceSummary />
 
-      <MonthlyCashFlowChart />
-
-      <section className="grid grid-cols-1 gap-6 xl:grid-cols-[0.95fr_1.05fr]">
+      <section className="ww-analysis-health grid grid-cols-1 gap-6 xl:grid-cols-[0.95fr_1.05fr]">
         <Card className="rounded-[32px] border-slate-200 bg-white shadow-none">
           <CardContent className="p-6">
             <DashboardCardHeader
-              eyebrow="Financial Health Score"
-              title={financialHealthScore.scoreLabel}
-              description={financialHealthScore.summary}
+              eyebrow="Current Month · Financial Health"
+              title="Current month assessment"
             />
 
             {hasAnyFinanceData ? (
               <>
-                <div className={`rounded-[28px] p-8 ${financialHealthScore.isAvailable ? "bg-linear-to-r from-emerald-500 to-green-600 text-white" : "bg-slate-100 text-slate-700"}`}>
+                <div className="ww-analysis-score">
                   <h2 className="text-6xl font-bold tracking-tight">
                     {financialHealthScore.scoreLabel}
                   </h2>
@@ -226,7 +219,8 @@ export default function AnalysisPageClient() {
         </section>
       </section>
 
-      <section>
+      <details className="ww-analysis-details">
+        <summary>Current month review · income, expenses, surplus & debt</summary>
         <Card className="rounded-[32px] border-slate-200 bg-white shadow-none">
           <CardContent className="p-6">
             <DashboardCardHeader
@@ -272,37 +266,23 @@ export default function AnalysisPageClient() {
             )}
           </CardContent>
         </Card>
-      </section>
+      </details>
 
-      <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_1fr]">
+      <section className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[1fr_1fr]">
         <Card className="rounded-[32px] border-slate-200 bg-white shadow-none">
           <CardContent className="p-6">
             <DashboardCardHeader
               eyebrow="Insights"
-              title="What your data is saying"
+              title="Current month insights"
             />
 
             {hasAnyFinanceData ? (
-              <div className="space-y-4">
+              <div className="ww-analysis-insights">
                 {insights.map((item) => (
-                  <DashboardListItem
-                    key={item.id}
-                    title={item.title}
-                    value={getInsightToneLabel(item.tone)}
-                    tone={getInsightListTone(item.tone)}
-                  >
-                    <div className="flex gap-4">
-                      <div
-                        className={`mt-2 h-3 w-3 shrink-0 rounded-full ${getInsightToneClass(
-                          item.tone,
-                        )}`}
-                      />
-
-                      <p className="text-sm leading-7 text-slate-600">
-                        {item.description}
-                      </p>
-                    </div>
-                  </DashboardListItem>
+                  <details key={item.id}>
+                    <summary><span>{item.title}</span><span>{getInsightToneLabel(item.tone)} · Details</span></summary>
+                    <p>{item.description}</p>
+                  </details>
                 ))}
               </div>
             ) : financeDataStatus ?? (
@@ -330,17 +310,12 @@ export default function AnalysisPageClient() {
             />
 
             {hasAnyFinanceData ? (
-              <div className="space-y-4">
+              <div className="ww-analysis-insights">
                 {recommendedActions.map((item) => (
-                  <DashboardListItem
-                    key={item.id}
-                    title={item.title}
-                    className="border-none bg-slate-50 p-5"
-                  >
-                    <p className="text-sm leading-7 text-slate-600">
-                      {item.description}
-                    </p>
-                  </DashboardListItem>
+                  <details key={item.id}>
+                    <summary><span>{item.title}</span><span>View suggestion</span></summary>
+                    <p>{item.description}</p>
+                  </details>
                 ))}
               </div>
             ) : financeDataStatus ?? (

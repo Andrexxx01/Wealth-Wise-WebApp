@@ -1,0 +1,31 @@
+[data-analysis-page] { min-width:0; }
+.ww-analysis-caption { font-size:12px; line-height:1.75; color:var(--ww-muted); margin:12px 0; max-width:85ch; }
+.ww-analysis-totals { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:22px 0 28px; }
+[data-analysis-page] .ww-analysis-totals .ww-summary-card { background:var(--ww-soft); border-radius:12px; }
+[data-analysis-page] .ww-analysis-totals .ww-summary-card [data-slot=card-content] { padding:18px; }
+[data-analysis-page] .ww-analysis-totals .ww-summary-value { font-size:23px; }
+.ww-analysis-chart-grid { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); gap:28px; align-items:start; }
+.ww-analysis-trend,.ww-analysis-categories { min-width:0; }
+.ww-analysis-chart-grid h3 { font-size:16px; font-weight:650; line-height:1.5; color:var(--ww-text); margin-bottom:15px; }
+.ww-analysis-categories { border-left:1px solid var(--ww-line); padding-left:25px; }
+.ww-analysis-categories ol { list-style:none; padding:0; margin:22px 0; display:grid; gap:20px; }
+.ww-analysis-categories li>div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:5px 12px; font-size:13px; color:var(--ww-text); }
+.ww-analysis-categories strong { font-weight:600; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.ww-analysis-categories small { color:var(--ww-muted); font-size:11px; }
+.ww-analysis-categories progress { width:100%; display:block; height:7px; margin:9px 0 5px; border:0; border-radius:6px; overflow:hidden; background:var(--ww-soft); accent-color:var(--ww-accent); }
+.ww-analysis-categories progress::-webkit-progress-bar { background:var(--ww-soft); }.ww-analysis-categories progress::-webkit-progress-value { background:var(--ww-accent); border-radius:6px; }.ww-analysis-categories progress::-moz-progress-bar { background:var(--ww-accent); }
+.ww-analysis-empty { padding:20px 0; font-size:13px; color:var(--ww-muted); }
+.ww-analysis-details { border-top:1px solid var(--ww-line); padding-top:13px; font-size:12px; color:var(--ww-muted); }
+.ww-analysis-details summary { cursor:pointer; font-weight:600; color:var(--ww-text); }.ww-analysis-details p { line-height:1.8; margin-top:10px; }
+[data-analysis-page] .ww-analysis-health { align-items:start; }
+[data-analysis-page] .ww-analysis-score { background:var(--ww-soft); color:var(--ww-text); padding:24px; border-radius:14px; border:1px solid var(--ww-line); }
+[data-analysis-page] .ww-analysis-score h2 { font-size:42px; color:var(--ww-accent); line-height:1.2; }
+[data-analysis-page] .ww-analysis-score p { font-size:13px; line-height:1.8; color:var(--ww-muted); }
+.ww-analysis-insights { display:grid; gap:12px; }.ww-analysis-insights details { border:1px solid var(--ww-line); background:var(--ww-soft); border-radius:12px; padding:16px; min-width:0; }
+.ww-analysis-insights summary { display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer; list-style:none; font-size:14px; font-weight:600; color:var(--ww-text); }.ww-analysis-insights summary::-webkit-details-marker { display:none; }
+.ww-analysis-insights summary span:first-child { min-width:0; overflow-wrap:anywhere; }.ww-analysis-insights summary span:last-child { flex-shrink:0; font-size:11px; color:var(--ww-muted); font-weight:500; }
+.ww-analysis-insights details[open] summary { margin-bottom:12px; }.ww-analysis-insights p { color:var(--ww-muted); font-size:13px; line-height:1.8; }
+.ww-analysis-insights summary:focus-visible,.ww-analysis-details summary:focus-visible { outline:2px solid var(--ww-accent); outline-offset:4px; }
+@media(max-width:1000px) { .ww-analysis-chart-grid { grid-template-columns:1fr; }.ww-analysis-categories { border-left:0; padding-left:0; border-top:1px solid var(--ww-line); padding-top:24px; }.ww-analysis-totals { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:480px) { [data-analysis-page] .ww-analysis-totals .ww-summary-value { font-size:19px; }[data-analysis-page] .ww-analysis-totals .ww-summary-card [data-slot=card-content] { padding:13px; }.ww-analysis-insights summary { align-items:flex-start; flex-direction:column; gap:5px; } }
+@media(max-width:359px) { .ww-analysis-totals { grid-template-columns:1fr; } }
