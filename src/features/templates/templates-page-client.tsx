@@ -1,5 +1,9 @@
 "use client";
 
+import "./templates-ui.css";
+import TemplateCard from "./template-card";
+import UseTemplateDialog from "./use-template-dialog";
+import { investmentTemplateError } from "./investment-template-schema";
 import useTemplateAction, { type TemplateAction } from "./use-template-action";
 
 import { templateMatchesSearch } from "./template-list-utils";
@@ -15,7 +19,7 @@ import {
 } from "@/constants/finance-options";
 import { useCurrentUser } from "@/features/auth/components/current-user-provider";
 import { templateSchema, type FinanceTemplate, type TemplateKind } from "./template-schema";
-import InvestmentTemplateEditor, { InvestmentTemplateSummary } from "./investment-template-editor";
+import InvestmentTemplateEditor from "./investment-template-editor";
 import LoanTemplateEditor from "./loan-template-editor";
 import { useTemplates, writeTemplate } from "./template-client";
 
@@ -84,7 +88,8 @@ function TemplateEditor({ kind, template, onSaved, onCancel, actions, duplicate 
 
 export default function TemplatesPageClient() {
   const { templates, loading, error, reload } = useTemplates();
-  const { investmentPortfolioV2 } = useFinance();
+  const { investmentPortfolioV2, isInvestmentPortfolioV2Loading, investmentPortfolioV2Error } = useFinance();
+  const [usingTemplate, setUsingTemplate] = useState<FinanceTemplate | null>(null);
   const [search, setSearch] = useState("");
   const [duplicate, setDuplicate] = useState(false);
   const [editorVersion, setEditorVersion] = useState(0);
@@ -124,16 +129,16 @@ export default function TemplatesPageClient() {
     finally { actions.finish(); }
   }
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div data-templates-page className="space-y-6">
+      <div className="ww-template-page-heading flex flex-wrap items-center justify-between gap-4">
         <div><h1 className="text-3xl font-black text-slate-900">Templates</h1><p className="mt-2 text-slate-500">Reuse Income, Expense, Loan, and Investment details with a different date.</p></div>
         <Button disabled={busy} onClick={() => openEditor()}>Create template</Button>
       </div>
-      <div className="flex flex-wrap gap-3">
-        {(["EXPENSE", "INCOME", "LOAN", "INVESTMENT"] as const).map((value) => <Button key={value} variant={kind === value ? "default" : "outline"} disabled={busy} onClick={() => { if (actions.isPending()) return; setKind(value); setPage(1); setEditor(null); setMessage(""); }}>{kindLabels[value]}</Button>)}
-        <Link className="self-center text-sm font-semibold text-emerald-600" href={kindLinks[kind]}>Use templates in Add {kindLabels[kind]}</Link>
+      <div className="ww-template-tabs" role="group" aria-label="Template categories">
+        {(["EXPENSE", "INCOME", "LOAN", "INVESTMENT"] as const).map((value) => <Button key={value} variant={kind === value ? "default" : "outline"} aria-pressed={kind === value} disabled={busy} onClick={() => { if (actions.isPending()) return; setKind(value); setPage(1); setEditor(null); setMessage(""); }}>{kindLabels[value]} <span>{templates.filter((row) => row.kind === value).length}</span></Button>)}
+        <Link className="self-center text-sm font-semibold text-emerald-600" href={kindLinks[kind]}>Go to {kindLabels[kind]}</Link>
       </div>
-      <div className="max-w-2xl">
+      <div className="ww-template-search">
         <label htmlFor="template-search" className="text-sm font-semibold text-slate-900">Search templates</label>
         <div className="mt-2 flex gap-2">
           <input id="template-search" type="search" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder="Search name, title, category, lender, or asset" className="min-w-0 flex-1 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900" />
@@ -149,19 +154,17 @@ export default function TemplatesPageClient() {
       {message && <p role="status" className="text-sm text-slate-600">{message}</p>}
       {error && <p role="alert" className="text-red-600">{error} <button onClick={() => void reload()} className="underline">Retry</button></p>}
       {loading ? <p className="text-slate-500">Loading templates...</p> : !filtered.length && !error ? <p className={panelClass + " text-slate-600"}>{kindTemplates.length ? "No matching templates. Try a different search or clear the search." : "No " + kindLabels[kind] + " templates yet. Create one above or save it from the Add transaction form."}</p> : null}
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {filtered.slice((currentPage - 1) * 6, currentPage * 6).map((row) => <article key={row.id} className={panelClass}>
-          <h2 className="break-words text-lg font-bold text-slate-900">{row.name}</h2>
-          {row.kind === "INVESTMENT" ? <InvestmentTemplateSummary template={row} /> : <>
-          <p className="mt-2 break-words text-slate-600">{row.values.title}</p>
-          <p className="mt-3 font-bold text-emerald-600">{row.values.currency} {row.kind === "LOAN" ? row.values.principalAmount : row.values.amount}</p>
-          <p className="mt-2 text-sm text-slate-500">{row.values.category.replaceAll("_", " ")} · {row.kind === "INCOME" ? row.values.frequency.replaceAll("_", " ") : row.kind === "EXPENSE" ? row.values.type : row.values.status}</p>
-          {row.kind === "LOAN" && <p className="mt-2 text-sm text-slate-500">{row.values.lenderName} · Balance {row.values.remainingBalance} · Payment {row.values.monthlyPayment}</p>}
-          {row.kind !== "LOAN" && row.values.notes && <p className="mt-2 break-words text-sm text-slate-500">{row.values.notes}</p>}
-          </>}
-          <div className="mt-5 flex flex-wrap gap-3"><Button variant="outline" disabled={busy || loading} onClick={() => openEditor(row)}>Edit</Button><Button variant="outline" disabled={busy || loading} onClick={() => openEditor(row, true)}>Duplicate</Button><Button variant="outline" disabled={busy || loading} onClick={() => void remove(row)}>Delete</Button></div>
-        </article>)}
+      <div className="ww-template-grid">
+        {filtered.slice((currentPage - 1) * 6, currentPage * 6).map((row) => {
+          const asset = row.kind === "INVESTMENT" ? investmentPortfolioV2?.data.find((asset) => asset.assetId === row.values.assetId) : undefined;
+          const problem = row.kind === "INVESTMENT" ? isInvestmentPortfolioV2Loading ? "Loading investment assets…" : investmentPortfolioV2Error ? "Investment assets unavailable. Refresh Investments before using this template." : investmentTemplateError(row.values, investmentPortfolioV2?.data ?? []) : null;
+          return <TemplateCard key={row.id} template={row} assetName={asset?.name} problem={problem} actions={<>
+            <Button className="ww-template-use" disabled={busy || loading || !!error || !!problem} onClick={() => { if (!actions.isPending()) setUsingTemplate(row); }}>Use template</Button>
+            <div className="ww-template-secondary"><Button variant="outline" disabled={busy || loading} onClick={() => openEditor(row)}>Edit</Button><Button variant="outline" disabled={busy || loading} onClick={() => openEditor(row, true)}>Duplicate</Button><Button variant="outline" disabled={busy || loading} onClick={() => void remove(row)}>Delete</Button></div>
+          </>} />;
+        })}
       </div>
+      {usingTemplate && <UseTemplateDialog key={usingTemplate.id} template={usingTemplate} onClose={() => setUsingTemplate(null)} />}
       {pages > 1 && <nav aria-label="Template pages" className="flex items-center gap-4"><Button variant="outline" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Previous</Button><span className="text-sm text-slate-600">{currentPage} / {pages}</span><Button variant="outline" disabled={currentPage === pages} onClick={() => setPage(currentPage + 1)}>Next</Button></nav>}
     </div>
   );

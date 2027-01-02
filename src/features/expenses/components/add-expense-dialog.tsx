@@ -18,7 +18,8 @@ export default function AddExpenseDialog({
   open,
   onOpenChange,
   onCreateExpense,
-}: AddExpenseDialogProps) {
+  initialValues,
+}: AddExpenseDialogProps & { initialValues?: Partial<CreateExpenseFormValues> }) {
   const submission = useFormSubmission();
   const {
     register,
@@ -30,7 +31,7 @@ export default function AddExpenseDialog({
     formState: { errors, isSubmitting },
   } = useForm<CreateExpenseFormValues>({
     resolver: zodResolver(createExpenseSchema),
-    defaultValues: DEFAULT_EXPENSE_FORM_VALUES,
+    defaultValues: { ...DEFAULT_EXPENSE_FORM_VALUES, ...initialValues },
   });
 
   function handleCloseDialog() {

@@ -40,6 +40,7 @@ import type {
 } from "@/types/investment-v2-form";
 
 type AddInvestmentV2DialogProps = {
+  initialValues?: Partial<CreateInvestmentTransactionV2FormValues>;
   open: boolean;
 
   onOpenChange: (open: boolean) => void;
@@ -48,6 +49,7 @@ type AddInvestmentV2DialogProps = {
 export default function AddInvestmentV2Dialog({
   open,
   onOpenChange,
+  initialValues,
 }: AddInvestmentV2DialogProps) {
   const submission = useFormSubmission();
   const {
@@ -60,7 +62,7 @@ export default function AddInvestmentV2Dialog({
     addInvestmentTransaction,
   } = useFinance();
 
-  const [mode, setMode] = useState<InvestmentV2DialogMode>("NEW_ASSET");
+  const [mode, setMode] = useState<InvestmentV2DialogMode>(initialValues ? "EXISTING_ASSET_TRANSACTION" : "NEW_ASSET");
 
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -87,9 +89,7 @@ export default function AddInvestmentV2Dialog({
     useForm<CreateInvestmentTransactionV2FormValues>({
       resolver: zodResolver(createInvestmentTransactionV2FormSchema),
 
-      defaultValues: getDefaultInvestmentTransactionV2FormValues(
-        defaultTransactionCurrency,
-      ),
+      defaultValues: { ...getDefaultInvestmentTransactionV2FormValues(defaultTransactionCurrency), ...initialValues },
     });
 
   const resetNewAssetForm = newAssetForm.reset;

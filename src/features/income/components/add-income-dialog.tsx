@@ -18,7 +18,8 @@ export default function AddIncomeDialog({
   open,
   onOpenChange,
   onCreateIncome,
-}: AddIncomeDialogProps) {
+  initialValues,
+}: AddIncomeDialogProps & { initialValues?: Partial<CreateIncomeFormValues> }) {
   const submission = useFormSubmission();
   const {
     register,
@@ -30,7 +31,7 @@ export default function AddIncomeDialog({
     formState: { errors, isSubmitting },
   } = useForm<CreateIncomeFormValues>({
     resolver: zodResolver(createIncomeSchema),
-    defaultValues: DEFAULT_INCOME_FORM_VALUES,
+    defaultValues: { ...DEFAULT_INCOME_FORM_VALUES, ...initialValues },
   });
 
   function handleCloseDialog() {

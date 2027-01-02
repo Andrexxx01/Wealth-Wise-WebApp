@@ -18,7 +18,8 @@ export default function AddLoanDialog({
   open,
   onOpenChange,
   onCreateLoan,
-}: AddLoanDialogProps) {
+  initialValues,
+}: AddLoanDialogProps & { initialValues?: Partial<CreateLoanFormValues> }) {
   const submission = useFormSubmission();
   const {
     register,
@@ -30,7 +31,7 @@ export default function AddLoanDialog({
     formState: { errors, isSubmitting },
   } = useForm<CreateLoanFormValues>({
     resolver: zodResolver(createLoanSchema),
-    defaultValues: DEFAULT_LOAN_FORM_VALUES,
+    defaultValues: { ...DEFAULT_LOAN_FORM_VALUES, ...initialValues },
   });
 
   function handleCloseDialog() {
